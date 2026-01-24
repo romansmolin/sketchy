@@ -94,16 +94,19 @@ When creating or editing `.md` files, Claude must:
 
 This section links to the primary documentation entry points.
 
--   [README.md](./README.md)
--   [ARCHITECTURE.md](./ARCHITECTURE.md)
--   [SETUP.md](./SETUP.md)
--   [API.md](./API.md)
+### LLM docs
 
-If additional docs exist, they must be linked from their own index file, not expanded here.
-
-Recommended structure:
-
--   `docs/README.md` as the documentation index
--   Topical docs under `docs/` (e.g., `docs/DEPLOYMENT.md`, `docs/DB.md`, `docs/CONTRIBUTING.md`)
-
-[TODO: If you already have a docs index file, provide its path so it can be linked here.]
+-   [Project Tech Stack](./docs/llm/project-tech-stack.md)
+-   [Project Architecture](./docs/llm/project-architecture.md)
+-   [Folder Structure](./docs/llm/folder-structure.md)
+-   [Naming Conventions](./docs/llm/naming-conventions.md)
+-   [Client vs Server Separation](./docs/llm/client-vs-server.md)
+-   [API Guidelines](./docs/llm/api-guidelines.md)
+-   [shadcn Wrappers](./docs/llm/shadcn-wrappers.md)
+-   [Dependency Injection with Inversify](./docs/llm/dependency-injection-inversify.md)
+-   [Prisma ORM and PostgreSQL](./docs/llm/prisma-postgres.md)
+-   [Testing Strategy](./docs/llm/testing-strategy.md)
+-   [Setup and Commands](./docs/llm/setup-and-commands.md)
+-   [Error Handling](./docs/llm/error-handling.md)
+-   [Patterns](./docs/llm/patterns.md)
+-   [Anti-Patterns](./docs/llm/anti-patterns.md)
