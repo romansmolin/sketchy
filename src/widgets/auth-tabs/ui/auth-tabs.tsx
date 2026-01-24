@@ -2,9 +2,9 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { SignInForm } from '@/features/auth-sign-in/ui/sign-in-form'
-import { SignUpForm } from '@/features/auth-sign-up/ui/sign-up-form'
-import { GoogleSignInButton } from '@/features/auth-google/ui/google-sign-in-button'
+import { SignInForm } from '@/features/auth/auth-sign-in/ui/sign-in-form'
+import { SignUpForm } from '@/features/auth/auth-sign-up/ui/sign-up-form'
+import { GoogleSignInButton } from '@/features/auth/ui/google-sign-in-button'
 
 export function AuthTabs() {
     return (
