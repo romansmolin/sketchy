@@ -4,17 +4,15 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Alert } from '@/components/ui/alert'
+
 import { useSignUpMutation } from '../api/client/endpoints'
 import { SignUpDto, signUpSchema } from '@/features/auth/auth-sign-up/contracts/sign-up.dto'
 import { normalizeError } from '@/shared/api/client/error-normalizer'
+import { Alert } from '@/shared/ui/alert'
+import { Button } from '@/shared/ui/button'
+import { Input } from '@/shared/ui/input'
+import { Label } from '@radix-ui/react-label'
 
-/**
- * Sign up form component
- */
 export function SignUpForm() {
     const router = useRouter()
     const [signUp, { isLoading }] = useSignUpMutation()

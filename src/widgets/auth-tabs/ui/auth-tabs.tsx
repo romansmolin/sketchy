@@ -1,10 +1,10 @@
 'use client'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SignInForm } from '@/features/auth/auth-sign-in/ui/sign-in-form'
 import { SignUpForm } from '@/features/auth/auth-sign-up/ui/sign-up-form'
 import { GoogleSignInButton } from '@/features/auth/ui/google-sign-in-button'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/shared/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
 export function AuthTabs() {
     return (
