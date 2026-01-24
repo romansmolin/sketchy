@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify:api": "bash scripts/verify-public-api.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

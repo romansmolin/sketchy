@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { asyncHandler } from '@/shared/http/async-handler';
 import { container } from '@/shared/lib/di/container.server';
-import { GetCurrentUserController } from '@/entities/user/api/server/controller/get-current-user.controller';
+import { GetCurrentUserController } from '@/entities/user';
 
 /**
  * GET /api/user/me

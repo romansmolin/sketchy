@@ -25,6 +25,7 @@
 -   [External Integrations](#external-integrations)
 -   [Where Code Must Live](#where-code-must-live)
 -   [Module Public APIs](#module-public-apis)
+-   [UI Component Usage Rules](#ui-component-usage-rules)
 -   [Common Decisions and Rationale](#common-decisions-and-rationale)
 -   [Patterns to Follow](#patterns-to-follow)
 -   [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
@@ -79,12 +80,14 @@ Cross-cutting building blocks.
 
 -   Infrastructure clients (Prisma singleton, S3 client, OpenAI client).
 -   DI container and tokens.
--   UI primitives and wrappers (shadcn/ui wrappers).
+-   **Generic UI components** (`shared/components/`) - reusable wrappers around shadcn/ui.
+-   UI primitives (`shared/ui/`) - shadcn/ui base components.
 -   Shared validation schemas.
 
 Rules:
 
 -   `shared/` must not import from any higher layer.
+-   **Generic components must be used primarily** when they exist (see [UI Component Usage Rules](#ui-component-usage-rules)).
 
 ### `entities/`
 
@@ -328,13 +331,464 @@ Use this as a placement decision table.
 
 ## Module Public APIs
 
-Every slice must expose a stable public surface.
+Every slice must expose a stable public surface through `index.ts` files. This is a **critical FSD rule** that controls module boundaries and prevents tight coupling.
 
-Rules:
+### Core Rule
 
--   Each slice must have `index.ts`.
--   Cross-slice imports must use `index.ts`.
--   Do not deep-import internal files from another slice.
+**All cross-slice imports MUST use the public API (`index.ts`).**
+
+-   Each slice (feature, entity, widget) must have an `index.ts` that defines its public interface.
+-   Imports from other slices must only use these public APIs.
+-   Direct imports of internal implementation files from another slice are forbidden.
+
+### Structure
+
+Public API files follow this pattern:
+
+```
+src/
+├── features/
+│   └── auth/
+│       ├── index.ts                    ← Main feature public API
+│       ├── auth-sign-up/
+│       │   ├── index.ts                ← Sub-feature public API
+│       │   ├── ui/
+│       │   │   └── sign-up-form.tsx
+│       │   └── contracts/
+│       │       └── sign-up.dto.ts
+│       ├── auth-sign-in/
+│       │   ├── index.ts                ← Sub-feature public API
+│       │   └── ...
+│       └── ui/
+│           └── google-sign-in-button.tsx
+├── entities/
+│   └── user/
+│       ├── index.ts                    ← Entity public API
+│       ├── ui/
+│       │   └── user-menu.tsx
+│       └── api/
+│           ├── server/
+│           │   └── ...
+│           └── client/
+│               └── ...
+└── widgets/
+    └── auth-tabs/
+        ├── index.ts                    ← Widget public API
+        └── ui/
+            └── auth-tabs.tsx
+```
+
+### Public API Examples
+
+#### Feature Public API
+
+```typescript
+// src/features/auth/index.ts
+// Main feature public API - exports from all sub-features
+
+// Auth Sign Up
+export { SignUpForm, signUpSchema } from './auth-sign-up'
+export type { SignUpDto } from './auth-sign-up'
+
+// Auth Sign In
+export { SignInForm, signInSchema } from './auth-sign-in'
+export type { SignInDto } from './auth-sign-in'
+
+// Auth Logout
+export { LogoutButton } from './auth-logout'
+
+// Google Sign In
+export { GoogleSignInButton } from './ui/google-sign-in-button'
+```
+
+```typescript
+// src/features/auth/auth-sign-up/index.ts
+// Sub-feature public API
+
+export { SignUpForm } from './ui/sign-up-form'
+export { signUpSchema } from './contracts/sign-up.dto'
+export type { SignUpDto } from './contracts/sign-up.dto'
+```
+
+#### Entity Public API
+
+```typescript
+// src/entities/user/index.ts
+
+// User UI
+export { UserMenu } from './ui/user-menu'
+
+// User Types
+export type { User } from './model/types'
+
+// Server-side exports (use with caution - only in server contexts)
+export { GetCurrentUserController } from './api/server/controller/get-current-user.controller'
+export { GetCurrentUserUseCase } from './api/server/use-cases/get-current-user.usecase'
+export { PrismaUserRepository } from './api/server/repositories/prisma-user.repository'
+export type { IUserRepository } from './api/server/interfaces/user-repository.interface'
+```
+
+#### Widget Public API
+
+```typescript
+// src/widgets/auth-tabs/index.ts
+
+export { AuthTabs } from './ui/auth-tabs'
+```
+
+### Usage Examples
+
+**✅ CORRECT - Using Public API:**
+
+```typescript
+// In widgets/auth-tabs/ui/sign-up-tab.tsx
+import { SignUpForm, GoogleSignInButton } from '@/features/auth'
+import { Card } from '@/shared/ui/card'
+```
+
+```typescript
+// In app/(app)/layout.tsx
+import { UserMenu } from '@/entities/user'
+import { LogoutButton } from '@/features/auth'
+```
+
+```typescript
+// In shared/lib/di/container.server.ts
+import {
+  IUserRepository,
+  GetCurrentUserController,
+  GetCurrentUserUseCase,
+  PrismaUserRepository
+} from '@/entities/user'
+```
+
+**❌ WRONG - Deep importing internal files:**
+
+```typescript
+// DO NOT DO THIS!
+import { SignUpForm } from '@/features/auth/auth-sign-up/ui/sign-up-form'
+import { GoogleSignInButton } from '@/features/auth/ui/google-sign-in-button'
+```
+
+```typescript
+// DO NOT DO THIS!
+import { UserMenu } from '@/entities/user/ui/user-menu'
+import { GetCurrentUserController } from '@/entities/user/api/server/controller/get-current-user.controller'
+```
+
+### Internal Imports
+
+**Exception:** Within the same slice, you can use relative imports for internal files:
+
+```typescript
+// In features/auth/auth-sign-up/ui/sign-up-form.tsx
+// ✅ OK - importing within the same slice
+import { SignUpDto, signUpSchema } from '../contracts/sign-up.dto'
+```
+
+```typescript
+// In features/auth/auth-sign-up/api/client/endpoints.ts
+// ✅ OK - importing within the same slice
+import { SignUpDto } from '../../contracts/sign-up.dto'
+```
+
+### Enforcement
+
+To verify compliance, use the automated verification script:
+
+```bash
+npm run verify:api
+```
+
+This script:
+- Scans all imports in `src/`
+- Detects cross-slice deep imports
+- Allows internal imports within the same slice
+- Exits with error if violations are found
+
+**Expected output when compliant:**
+
+```
+🔍 Checking for Public API violations...
+
+Checking features...
+
+Checking entities...
+
+Checking widgets...
+
+═══════════════════════════════════════════════
+✅ No Public API violations found!
+```
+
+**Output when violations exist:**
+
+```
+🔍 Checking for Public API violations...
+
+Checking features...
+
+Checking entities...
+
+Checking widgets...
+❌ src/app/(auth)/auth/page.tsx
+   import { AuthTabs } from '@/widgets/auth-tabs/ui/auth-tabs';
+
+═══════════════════════════════════════════════
+❌ Found 1 violation(s)
+
+Fix by using public API imports:
+  ✅ import { Component } from '@/features/feature-name'
+  ❌ import { Component } from '@/features/feature-name/ui/component'
+```
+
+**Manual verification:**
+
+You can also manually check for violations:
+
+```bash
+# Check for deep imports from features
+grep -r "from '@/features/[^'\"]*/" src/ | grep -v "from '@/features/[^/]*'"
+
+# Check for deep imports from entities
+grep -r "from '@/entities/[^'\"]*/" src/ | grep -v "from '@/entities/[^/]*'"
+
+# Check for deep imports from widgets
+grep -r "from '@/widgets/[^'\"]*/" src/ | grep -v "from '@/widgets/[^/]*'"
+```
+
+**CI Integration:**
+
+Add to your CI pipeline:
+
+```yaml
+- name: Verify Public API compliance
+  run: npm run verify:api
+```
+
+### Benefits
+
+-   **Encapsulation:** Internal implementation can change without breaking consumers.
+-   **Clear contracts:** `index.ts` explicitly defines what's meant to be used externally.
+-   **Easier refactoring:** Only need to update public API when renaming/moving internal files.
+-   **LLM-friendly:** Clear import patterns make AI code generation more predictable.
+-   **Dependency control:** Prevents accidental coupling to internal implementation details.
+
+---
+
+## UI Component Usage Rules
+
+This boilerplate provides **generic components** in `src/shared/components/` that wrap shadcn/ui components with simplified, opinionated APIs.
+
+### Core Rule
+
+**Always use generic components when they exist.**
+
+-   Generic components reduce boilerplate and enforce consistent patterns.
+-   Only use shadcn/ui components directly (`@/shared/ui/*`) when no generic wrapper exists.
+-   If you find yourself repeatedly using the same shadcn component pattern, create a new generic component.
+
+### Available Generic Components
+
+Located in `src/shared/components/`:
+
+1. **GenericCard** - Card with standardized header, content, and optional footer
+2. **GenericTabs** - Tabs with declarative API using `TabsListItem[]`
+
+Import from public API:
+
+```typescript
+import { GenericCard, GenericTabs } from '@/shared/components'
+import type { TabsListItem } from '@/shared/components'
+```
+
+### GenericCard Example
+
+**✅ CORRECT - Using GenericCard:**
+
+```typescript
+// In widgets/auth-tabs/ui/sign-up-tab.tsx
+import { SignUpForm, GoogleSignInButton } from '@/features/auth'
+import { GenericCard } from '@/shared/components'
+
+export const SignUpTab = () => {
+    return (
+        <GenericCard
+            cardTitle="Create Account"
+            cardDescripiton="Enter your details to create a new account"
+            cardContent={
+                <>
+                    <SignUpForm />
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-background px-2 text-muted-foreground">
+                                Or continue with
+                            </span>
+                        </div>
+                    </div>
+                    <GoogleSignInButton />
+                </>
+            }
+        />
+    )
+}
+```
+
+**❌ WRONG - Direct shadcn/ui usage when GenericCard exists:**
+
+```typescript
+// DO NOT DO THIS!
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/shared/ui/card'
+
+export const SignUpTab = () => {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Create Account</CardTitle>
+                <CardDescription>Enter your details to create a new account</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <SignUpForm />
+                {/* ... */}
+            </CardContent>
+        </Card>
+    )
+}
+```
+
+### GenericTabs Example
+
+**✅ CORRECT - Using GenericTabs:**
+
+```typescript
+// In widgets/auth-tabs/ui/auth-tabs.tsx
+import { SignInTab } from './sign-in-tab'
+import { SignUpTab } from './sing-up-tab'
+import { GenericTabs, TabsListItem } from '@/shared/components'
+
+const authTabsItems: TabsListItem[] = [
+    {
+        value: 'sign-in',
+        lable: 'Sign In',
+        component: <SignInTab />,
+        dataTestId: 'sign-in-tab',
+    },
+    {
+        value: 'sign-up',
+        lable: 'Sign Up',
+        component: <SignUpTab />,
+        dataTestId: 'sign-up-tab',
+    },
+]
+
+export function AuthTabs() {
+    return <GenericTabs defaultValue={'sign-in'} tabsList={authTabsItems} />
+}
+```
+
+**❌ WRONG - Direct shadcn/ui Tabs usage when GenericTabs exists:**
+
+```typescript
+// DO NOT DO THIS!
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
+
+export function AuthTabs() {
+    return (
+        <Tabs defaultValue="sign-in">
+            <TabsList>
+                <TabsTrigger value="sign-in">Sign In</TabsTrigger>
+                <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
+            </TabsList>
+            <TabsContent value="sign-in">
+                <SignInTab />
+            </TabsContent>
+            <TabsContent value="sign-up">
+                <SignUpTab />
+            </TabsContent>
+        </Tabs>
+    )
+}
+```
+
+### When to Use shadcn/ui Directly
+
+Use shadcn/ui components directly (`@/shared/ui/*`) **only** when:
+
+1. **No generic wrapper exists** for that component
+2. **Custom behavior is required** that the generic component doesn't support
+3. **Building a new generic component** in `shared/components/`
+
+### Creating New Generic Components
+
+If you find a repeated pattern, create a generic component:
+
+1. **Place in:** `src/shared/components/<component-name>/`
+2. **File:** `src/shared/components/<component-name>/<component-name>.tsx`
+3. **Export in:** `src/shared/components/index.ts`
+4. **Naming:** Use `Generic` prefix (e.g., `GenericCard`, `GenericTabs`)
+
+**Generic component guidelines:**
+
+-   Wrap shadcn/ui components with simplified props
+-   Provide sensible defaults
+-   Keep the API declarative and simple
+-   Include TypeScript types
+-   Export types in the public API
+
+**Example structure:**
+
+```typescript
+// src/shared/components/generic-modal/generic-modal.tsx
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
+import { ReactNode } from 'react'
+
+interface GenericModalProps {
+    title: string
+    content: ReactNode
+    isOpen: boolean
+    onClose: () => void
+}
+
+export const GenericModal = ({ title, content, isOpen, onClose }: GenericModalProps) => {
+    return (
+        <Dialog open={isOpen} onOpenChange={onClose}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
+                </DialogHeader>
+                {content}
+            </DialogContent>
+        </Dialog>
+    )
+}
+```
+
+```typescript
+// src/shared/components/index.ts
+export { GenericTabs } from './generic-tabs/generic-tabs'
+export { GenericCard } from './generic-card/generic-card'
+export { GenericModal } from './generic-modal/generic-modal'
+export type { TabsListItem } from './generic-tabs/generic-tabs'
+```
+
+### Benefits
+
+-   **Less boilerplate:** Simpler API reduces code repetition
+-   **Consistency:** All cards/tabs/modals have the same structure
+-   **Easier refactoring:** Change wrapper implementation without touching consumers
+-   **Better DX:** Autocomplete works better with simplified props
+-   **Faster development:** Less time configuring common patterns
+
+### Enforcement
+
+When reviewing code:
+
+1. Check if `@/shared/ui/*` imports exist in features/entities/widgets
+2. If a generic component exists for that UI pattern, suggest using it
+3. If the pattern repeats 2+ times, suggest creating a generic component
 
 ---
 
@@ -371,6 +825,8 @@ DI exists to prevent tech coupling, but must not become “framework inside fram
 -   Interface-driven dependencies.
 -   Single composition root (Inversify).
 -   Axios services called from RTK Query `queryFn`.
+-   **Generic components first** - use `@/shared/components` before `@/shared/ui`.
+-   **Public API imports** - use `index.ts` for cross-slice imports.
 
 ---
 
@@ -378,7 +834,8 @@ DI exists to prevent tech coupling, but must not become “framework inside fram
 
 -   Prisma in UI, controllers, or route handlers.
 -   Business rules in `src/app/`.
--   Deep imports across slices.
+-   **Deep imports across slices** (always use public APIs via `index.ts`).
+-   **Using shadcn/ui directly when a generic component exists** (e.g., use `GenericCard` instead of `Card`).
 -   Resolving the DI container from core logic.
 -   Axios calls directly from UI.
 -   Mixing server-only modules into client bundles.
@@ -404,5 +861,13 @@ When adding a new client capability:
 -   Errors are normalized.
 -   Cancellation is supported.
 -   UI uses hooks, not Axios.
+
+When adding new UI components:
+
+-   **Check for generic components first** in `@/shared/components`.
+-   Use generic components when they exist (e.g., `GenericCard`, `GenericTabs`).
+-   Only use `@/shared/ui/*` directly if no generic wrapper exists.
+-   If a pattern repeats 2+ times, create a new generic component.
+-   Update `@/shared/components/index.ts` public API when adding generics.
 
 ---

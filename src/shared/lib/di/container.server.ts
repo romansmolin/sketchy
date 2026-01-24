@@ -1,10 +1,12 @@
 import './reflect-metadata.server';
 import { Container } from 'inversify';
 import { DI_TOKENS } from './tokens';
-import { IUserRepository } from '@/entities/user/api/server/interfaces/user-repository.interface';
-import { PrismaUserRepository } from '@/entities/user/api/server/repositories/prisma-user.repository';
-import { GetCurrentUserUseCase } from '@/entities/user/api/server/use-cases/get-current-user.usecase';
-import { GetCurrentUserController } from '@/entities/user/api/server/controller/get-current-user.controller';
+import {
+  IUserRepository,
+  GetCurrentUserController,
+  GetCurrentUserUseCase,
+  PrismaUserRepository
+} from '@/entities/user';
 
 /**
  * IoC container for server-side dependency injection

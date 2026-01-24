@@ -1,8 +1,8 @@
 import { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/shared/lib/auth/get-session'
-import { UserMenu } from '@/entities/user/ui/user-menu'
-import { LogoutButton } from '@/features/auth/auth-logout/ui/logout-button'
+import { UserMenu } from '@/entities/user'
+import { LogoutButton } from '@/features/auth'
 
 /**
  * Protected app layout

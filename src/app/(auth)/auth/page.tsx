@@ -1,4 +1,4 @@
-import { AuthTabs } from '@/widgets/auth-tabs/ui/auth-tabs';
+import { AuthTabs } from '@/widgets/auth-tabs';
 
 /**
  * Auth page
