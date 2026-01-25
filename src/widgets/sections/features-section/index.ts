@@ -1,1 +1,1 @@
-export { FeaturesSection } from './ui/features-section'
+export { FeatureSection } from './ui/feature-section'

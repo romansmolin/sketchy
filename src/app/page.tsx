@@ -1,16 +1,16 @@
 import {
     HeroSection,
-    FeaturesSection,
-    HowItWorksSection,
+    FeatureSection,
     TestimonialsSection,
     FaqSection,
+    HowItWorksSection,
 } from '@/widgets/sections'
 
 export default function Home() {
     return (
         <main className="flex flex-col min-h-screen">
             <HeroSection variant="variant-02" />
-            <FeaturesSection />
+            <FeatureSection variant="variant-01" />
             <HowItWorksSection />
             <TestimonialsSection />
             <FaqSection />

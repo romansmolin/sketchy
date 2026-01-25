@@ -41,7 +41,7 @@ const features = [
     },
 ]
 
-export const FeaturesSection = () => {
+export const FeatureSectionVariant02 = () => {
     return (
         <section className="py-24 bg-white text-slate-900" id="features">
             <div className="container mx-auto px-4 max-w-6xl">
