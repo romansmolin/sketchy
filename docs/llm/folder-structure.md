@@ -124,6 +124,8 @@ src/
 │   │   └── index.ts
 │   │
 │   └── sections/
+│       ├── index.ts                    # Central public API for all sections
+│       │
 │       ├── hero-section/
 │       │   ├── ui/
 │       │   │   ├── hero-section.tsx
@@ -358,9 +360,76 @@ Recommended subfolders:
 
 Rules:
 
--   Sections are not “design system primitives”.
+-   Sections are not "design system primitives".
 -   Sections must not be imported by `shared/`.
 -   Variants must be implemented as separate files under `ui/variants/` and selected by a stable `variant` prop.
+
+### Concrete Example: Hero Section
+
+The hero section demonstrates the proper structure for section variants:
+
+```text
+widgets/
+└── sections/
+    └── hero-section/
+        ├── model/
+        │   └── types.ts                # HeroVariant type, HeroSectionProps
+        ├── ui/
+        │   ├── hero-section.tsx        # Main component with variant switching
+        │   └── variants/
+        │       └── variant-01.tsx      # First variant implementation
+        └── index.ts                    # Public API exports
+```
+
+**Central sections public API:**
+
+All sections are exported through a central public API:
+
+```typescript
+// In src/widgets/sections/index.ts
+export { HeroSection } from './hero-section'
+export type { HeroSectionProps, HeroVariant } from './hero-section'
+
+// Future sections:
+// export { FaqSection } from './faq-section'
+// export { TestimonialsSection } from './testimonials-section'
+```
+
+**Usage in pages:**
+
+```typescript
+// In src/app/page.tsx
+import { HeroSection } from '@/widgets/sections'
+
+export default function Home() {
+    return (
+        <main>
+            <HeroSection variant="variant-01" />
+        </main>
+    )
+}
+```
+
+**Adding new variants to existing section:**
+
+1. Create `ui/variants/variant-02.tsx` with new design
+2. Update `model/types.ts` to add `'variant-02'` to `HeroVariant` type
+3. Add case in `ui/hero-section.tsx` switch statement
+
+**Adding a completely new section:**
+
+1. Create folder structure under `widgets/sections/<section-name>/`
+2. Follow the same pattern as `hero-section/`
+3. **Update `widgets/sections/index.ts`** to export the new section
+4. Import from `@/widgets/sections` in your pages
+
+**Key principles:**
+
+-   Each variant is self-contained in its own file
+-   Main component (`hero-section.tsx`) handles variant selection via switch
+-   Variant prop controls which design is rendered
+-   Types are centralized in `model/types.ts`
+-   Only public API is exported through `index.ts`
 
 ---
 
