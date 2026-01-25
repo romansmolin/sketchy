@@ -1010,7 +1010,7 @@ Boundaries:
 
 Key points:
 
--   All DB credentials come from environment variables (e.g. `DATABASE_URL`).
+-   All DB credentials come from environment variables (e.g. `PRISMA_DATABASE_URL`).
 -   No database access from Client Components.
 
 ### Prisma ORM

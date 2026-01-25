@@ -1,5 +1,5 @@
-import { auth } from '@/shared/lib/auth/auth.config';
-import { toNextJsHandler } from 'better-auth/next-js';
+import { auth } from '@/shared/lib/auth/auth.config'
+import { toNextJsHandler } from 'better-auth/next-js'
 
 /**
  * Better Auth catch-all route handler
@@ -14,4 +14,4 @@ import { toNextJsHandler } from 'better-auth/next-js';
  * - GET /api/auth/verify-email?token=xxx - Verify email
  */
 
-export const { GET, POST } = toNextJsHandler(auth);
+export const { GET, POST } = toNextJsHandler(auth)

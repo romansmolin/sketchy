@@ -55,10 +55,7 @@ export function HeaderVariant01({ className }: { className?: string }) {
                                     <ul className="grid gap-3 p-6 w-[600px] lg:grid-cols-[.75fr_1fr]">
                                         <li className="row-span-3">
                                             <NavigationMenuLink asChild>
-                                                <Link
-                                                    className="flex h-full w-full select-none flex-col justify-end rounded-md bg-linear-to-b from-muted/50 to-muted p-6 no-underline outline-none focus:shadow-md hover:shadow-lg transition-shadow"
-                                                    href="/"
-                                                >
+                                                <div className="flex h-full w-full select-none flex-col justify-end rounded-md bg-linear-to-b from-muted/50 to-muted p-6 no-underline outline-none focus:shadow-md hover:shadow-lg transition-shadow">
                                                     <LayoutGrid className="h-6 w-6" />
                                                     <div className="mb-2 mt-4 text-lg font-medium">
                                                         Efferd Design
@@ -67,7 +64,7 @@ export function HeaderVariant01({ className }: { className?: string }) {
                                                         Beautifully designed components built with
                                                         Radix UI and Tailwind CSS.
                                                     </p>
-                                                </Link>
+                                                </div>
                                             </NavigationMenuLink>
                                         </li>
                                         {navigationData.features.map((item) => (
@@ -135,7 +132,7 @@ export function HeaderVariant01({ className }: { className?: string }) {
 
                             {/* Pricing Link */}
                             <NavigationMenuItem>
-                                <Link href="/pricing" legacyBehavior passHref>
+                                <Link href="/pricing" passHref>
                                     <NavigationMenuLink
                                         className={cn(
                                             navigationMenuTriggerStyle(),

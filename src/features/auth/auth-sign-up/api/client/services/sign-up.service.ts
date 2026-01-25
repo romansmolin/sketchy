@@ -1,4 +1,4 @@
-import { apiClient } from '@/shared/api/client/axios.config'
+import { authClient } from '@/shared/lib/auth/auth-client'
 import { SignUpDto } from '@/features/auth/auth-sign-up/contracts/sign-up.dto'
 
 export interface SignUpResponse {
@@ -7,19 +7,24 @@ export interface SignUpResponse {
         email: string
         name: string
     }
-    message: string
+    message?: string
 }
 
-/**
- * Sign up service
- * Creates a new user account
- */
 export async function signUp(data: SignUpDto): Promise<SignUpResponse> {
-    const response = await apiClient.post<SignUpResponse>('/api/auth/sign-up', {
+    const response = await authClient.signUp.email({
         email: data.email,
         password: data.password,
         name: data.name,
     })
 
-    return response.data
+    if (response.error) throw new Error(response.error.message || 'Sign up failed')
+
+    return {
+        user: {
+            id: response.data?.user?.id || '',
+            email: response.data?.user?.email || data.email,
+            name: response.data?.user?.name || data.name,
+        },
+        message: 'Account created successfully',
+    }
 }

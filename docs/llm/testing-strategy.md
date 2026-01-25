@@ -151,7 +151,7 @@ You must have a valid `.env` for local dev.
 
 Required environment variables for E2E:
 
--   `DATABASE_URL`
+-   `PRISMA_DATABASE_URL`
 -   `NEXTAUTH_URL` or equivalent (depending on Better Auth config)
 -   any auth secrets required to run the app
 

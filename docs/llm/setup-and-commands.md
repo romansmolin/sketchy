@@ -400,7 +400,7 @@ Symptoms:
 
 Checklist:
 
--   `DATABASE_URL` is set
+-   `PRISMA_DATABASE_URL` is set
 -   Postgres is running
 -   hostname/port/user/password are correct
 

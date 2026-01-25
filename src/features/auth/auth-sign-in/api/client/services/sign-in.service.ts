@@ -1,4 +1,4 @@
-import { apiClient } from '@/shared/api/client/axios.config'
+import { authClient } from '@/shared/lib/auth/auth-client'
 import { SignInDto } from '@/features/auth/auth-sign-in/contracts/sign-in.dto'
 
 export interface SignInResponse {
@@ -13,15 +13,25 @@ export interface SignInResponse {
     }
 }
 
-/**
- * Sign in service
- * Authenticates a user with email and password
- */
 export async function signIn(data: SignInDto): Promise<SignInResponse> {
-    const response = await apiClient.post<SignInResponse>('/api/auth/sign-in', {
+    const response = await authClient.signIn.email({
         email: data.email,
         password: data.password,
     })
 
-    return response.data
+    if (response.error) throw new Error(response.error.message || 'Sign in failed')
+
+    if (!response.data) throw new Error('Sign in failed: no data returned')
+
+    return {
+        user: {
+            id: response.data.user.id,
+            email: response.data.user.email,
+            name: response.data.user.name,
+        },
+        session: {
+            token: response.data.token || '',
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        },
+    }
 }
