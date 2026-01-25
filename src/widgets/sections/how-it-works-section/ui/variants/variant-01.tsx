@@ -35,7 +35,7 @@ export function HowItWorksVariant01({ title, subtitle, steps = defaultSteps, cla
         <section className={cn('w-full py-12 md:py-24 lg:py-32 bg-background', className)}>
             <div className="container px-4 md:px-6 mx-auto">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12 md:mb-24">
-                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-foreground">
+                    <h2 className="text-3xl font-bold text-primary tracking-tighter sm:text-4xl md:text-5xl text-foreground">
                         {title || 'Launch with Assurance'}
                     </h2>
                     <p className="max-w-175 text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
