@@ -16,11 +16,25 @@ const FlameIcon = () => (
             fill="url(#flame-inner)"
         />
         <defs>
-            <linearGradient id="flame-gradient" x1="16" y1="2" x2="16" y2="22" gradientUnits="userSpaceOnUse">
+            <linearGradient
+                id="flame-gradient"
+                x1="16"
+                y1="2"
+                x2="16"
+                y2="22"
+                gradientUnits="userSpaceOnUse"
+            >
                 <stop stopColor="#F472B6" />
                 <stop offset="1" stopColor="#EC4899" />
             </linearGradient>
-            <linearGradient id="flame-inner" x1="16" y1="12" x2="16" y2="22" gradientUnits="userSpaceOnUse">
+            <linearGradient
+                id="flame-inner"
+                x1="16"
+                y1="12"
+                x2="16"
+                y2="22"
+                gradientUnits="userSpaceOnUse"
+            >
                 <stop stopColor="#FBBF24" />
                 <stop offset="1" stopColor="#F472B6" />
             </linearGradient>
@@ -43,7 +57,14 @@ const BrushStrokeBlue = () => (
             strokeLinecap="round"
         />
         <defs>
-            <linearGradient id="blue-stroke" x1="0" y1="8" x2="200" y2="8" gradientUnits="userSpaceOnUse">
+            <linearGradient
+                id="blue-stroke"
+                x1="0"
+                y1="8"
+                x2="200"
+                y2="8"
+                gradientUnits="userSpaceOnUse"
+            >
                 <stop stopColor="#3B82F6" />
                 <stop offset="1" stopColor="#60A5FA" />
             </linearGradient>
@@ -66,7 +87,14 @@ const BrushStrokeOrange = () => (
             strokeLinecap="round"
         />
         <defs>
-            <linearGradient id="orange-stroke" x1="0" y1="8" x2="400" y2="8" gradientUnits="userSpaceOnUse">
+            <linearGradient
+                id="orange-stroke"
+                x1="0"
+                y1="8"
+                x2="400"
+                y2="8"
+                gradientUnits="userSpaceOnUse"
+            >
                 <stop stopColor="#F97316" />
                 <stop offset="1" stopColor="#FB923C" />
             </linearGradient>
@@ -174,9 +202,7 @@ export const HeroVariant01 = () => {
                         </nav>
 
                         {/* CTA Button */}
-                        <Button
-                            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white rounded-full px-5 py-2 h-auto font-medium shadow-lg shadow-purple-500/25"
-                        >
+                        <Button className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white rounded-full px-5 py-2 h-auto font-medium shadow-lg shadow-purple-500/25">
                             <span className="hidden sm:inline">Get in touch</span>
                             <Phone className="w-4 h-4 sm:ml-2" />
                         </Button>
@@ -264,7 +290,9 @@ export const HeroVariant01 = () => {
                     <MockupCard className="left-1/2 -translate-x-1/2 bottom-0 w-64 md:w-80 z-20 transform hover:scale-105 transition-transform duration-300">
                         <div className="bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 p-6 md:p-8">
                             <p className="text-lg md:text-xl font-semibold text-white leading-tight">
-                                Cover possibility<br />in a new adventure.
+                                Cover possibility
+                                <br />
+                                in a new adventure.
                             </p>
                             <div className="mt-6 flex gap-2">
                                 <div className="w-8 h-1.5 bg-white/40 rounded-full" />
@@ -311,7 +339,12 @@ export const HeroVariant01 = () => {
                 aria-label="Open menu"
             >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 6h16M4 12h16M4 18h16"
+                    />
                 </svg>
             </button>
         </section>

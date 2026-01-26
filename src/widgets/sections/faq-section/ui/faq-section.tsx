@@ -16,27 +16,27 @@ import {
 const faqs = [
     {
         question: "How do credits work?",
-        answer: "One sketch generation costs 1 credit. Variations also cost credits. Your balance is shown in the app at all times."
+        answer: "Each sketch generation costs 5 credits. Your balance updates after every successful sketch."
     },
     {
         question: "What kind of photos work best?",
-        answer: "Clear photos with good lighting and sharp faces/subjects work best. Avoid heavy blur or extreme compression for the most realistic results."
+        answer: "Clear photos with good lighting and sharp subjects work best. Avoid heavy blur or extreme compression for the cleanest sketch lines."
     },
     {
         question: "How long does it take?",
-        answer: "Most images finish processing in under a minute (usually < 30 seconds). Large or complex photos may take slightly longer during peak times."
+        answer: "Most sketches finish in under a minute. Larger or complex photos may take slightly longer during peak times."
     },
     {
         question: "What formats do I get?",
-        answer: "You can download high-resolution PNG files perfect for sharing or printing. We also offer JPG options."
+        answer: "Download high-resolution PNG files ready for sharing or printing."
     },
     {
         question: "Can I get a refund if it fails?",
-        answer: "Yes. If a generation fails due to a system error, credits are not deducted (or are automatically refunded to your balance)."
+        answer: "We only deduct credits after a successful sketch. Failed generations do not reduce your balance."
     },
     {
         question: "Do you store my photos?",
-        answer: "We store uploads and results temporarily to process them and allow you to download. You can delete them anytime. Auto-deletion is enabled after a retention period (default 7 days) for your privacy."
+        answer: "We store uploads and results temporarily so you can download them. You can delete them anytime."
     }
 ]
 
@@ -49,7 +49,7 @@ export const FaqSection = () => {
                         Frequently Asked Questions
                     </h2>
                     <p className="text-slate-600">
-                        Everything you need to know about Sketchy.
+                        Everything you need to know about turning photos into sketches.
                     </p>
                 </div>
 

@@ -26,7 +26,7 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                Finally, a photo-to-sketch tool that{' '}
+                Finally, a sketch tool that{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">actually looks professional</span>.
                 Thanks Sketchy!
             </>
@@ -42,7 +42,7 @@ const testimonials: Testimonial[] = [
             <>
                 Sketchy is the{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">best investment I've made</span> for
-                my design assets this month. It's simple and works exactly as promised.
+                my content this month. Photo in, sketch out — it just works.
             </>
         ),
         author: 'Fer',
@@ -53,9 +53,9 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                The charcoal style has slowly been becoming my favorite.{' '}
+                The drawing style is my favorite.{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">Saved me so much time</span> not
-                having to draw these by hand.
+                sketching manually.
             </>
         ),
         author: 'Patty',
@@ -66,8 +66,8 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                Best <span className="bg-yellow-100 px-0.5 rounded">price/quality</span> of all
-                platforms of this kind by far.
+                Best <span className="bg-yellow-100 px-0.5 rounded">price/quality</span> for
+                photo-to-sketch tools by far.
             </>
         ),
         author: 'Yorgo Hoebeke',
@@ -91,9 +91,8 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                We use Sketchy to keep our social content unique. Thank you for helping us grow our
-                startup.{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">We gained more engagement</span>{' '}
+                We use Sketchy to keep our social content unique.{' '}
+                <span className="bg-yellow-100 px-0.5 rounded">Sketch posts get more attention</span>{' '}
                 immediately.
             </>
         ),
@@ -117,9 +116,9 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                Super impressed by the UX. I went from 0 experience to a{' '}
+                Super impressed by the UX. I went from a photo to a{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">
-                    completed sketch in less than 5 mins
+                    completed sketch in under a minute
                 </span>
                 . Very smooth.
             </>
@@ -132,8 +131,8 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                Literally no easier way to create ink avatars. Similar pricing is 10x cheaper
-                elsewhere.{' '}
+                Literally no easier way to create sketch avatars. Similar quality is 10x more
+                expensive elsewhere.{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">
                     Every creator should be using this
                 </span>
@@ -148,8 +147,8 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                First posts made on YT and TT with Sketchy assets. So happy I finally took the step
-                to prioritizing visual consistency.{' '}
+                First posts on YT and TT with Sketchy sketches. So happy I finally took the step to
+                prioritize visual consistency.{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">Jack built an amazing app</span>{' '}
                 here.
             </>
@@ -169,7 +168,7 @@ export const TestimonialsSection = () => {
                     <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900 max-w-3xl mx-auto leading-tight">
                         Sketchy is loved by <span className="text-primary">1,283 users</span>.
                         <br />
-                        Here&apos;s what they are saying.
+                        Here&apos;s what they are saying about their sketches.
                     </h2>
                 </div>
 

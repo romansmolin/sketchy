@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/css/utils'
 import { HowItWorksStep } from '../../model/types'
-import { Monitor, AlertCircle, RotateCcw } from 'lucide-react'
+import { Image, Wand2, Download } from 'lucide-react'
 
 interface Props {
     title?: string
@@ -11,22 +11,22 @@ interface Props {
 
 const defaultSteps: HowItWorksStep[] = [
     {
-        title: 'Monitor Deployments live',
+        title: 'Upload a Photo',
         description:
-            'Track your deployments with clarity, seeing updates take place as they happen.',
-        icon: <Monitor className="h-10 w-10 text-foreground" />,
+            'Pick a clear image you want to turn into a sketch. Portraits, pets, and everyday moments work great.',
+        icon: <Image className="h-10 w-10 text-foreground" />,
     },
     {
-        title: 'Immediate Issue Detection',
+        title: 'Choose a Style',
         description:
-            'Spot issues instantly and address them with precise metrics for optimized performance.',
-        icon: <AlertCircle className="h-10 w-10 text-foreground" />,
+            'Select comics or drawing and let the AI sketch it. We preserve outlines, shading, and key details.',
+        icon: <Wand2 className="h-10 w-10 text-foreground" />,
     },
     {
-        title: 'Revert to a Stable Version',
+        title: 'Download the Sketch',
         description:
-            'With just a few actions, revert to a previous version and restore system health swiftly.',
-        icon: <RotateCcw className="h-10 w-10 text-foreground" />,
+            'Get a clean, high-resolution sketch ready to share. Use it for profiles, posters, or gifts.',
+        icon: <Download className="h-10 w-10 text-foreground" />,
     },
 ]
 
@@ -36,11 +36,11 @@ export function HowItWorksVariant01({ title, subtitle, steps = defaultSteps, cla
             <div className="container px-4 md:px-6 mx-auto">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12 md:mb-24">
                     <h2 className="text-3xl font-bold text-primary tracking-tighter sm:text-4xl md:text-5xl text-foreground">
-                        {title || 'Launch with Assurance'}
+                        {title || 'How Sketchy Works'}
                     </h2>
                     <p className="max-w-175 text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                         {subtitle ||
-                            'Simplify your workflow with our tools that provide clear insights, minimizing the complexity of managing intricate deployment data.'}
+                            'Three simple steps to turn photos into sketches that look hand-drawn. No editing or design skills needed.'}
                     </p>
                 </div>
 

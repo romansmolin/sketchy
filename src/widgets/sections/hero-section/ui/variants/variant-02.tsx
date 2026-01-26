@@ -65,7 +65,7 @@ export const HeroVariant02 = () => {
                         <Image
                             width={400}
                             height={500}
-                            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=600&auto=format&fit=crop"
+                            src="/assets/comics-output-1.png"
                             alt="Original Portrait"
                             className="size-full object-cover"
                         />
@@ -83,7 +83,7 @@ export const HeroVariant02 = () => {
                         <Image
                             width={400}
                             height={500}
-                            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=600&auto=format&fit=crop"
+                            src="/assets/drawing-output-1.png"
                             alt="Original Portrait"
                             className="size-full object-cover"
                         />
@@ -101,7 +101,7 @@ export const HeroVariant02 = () => {
                         <Image
                             width={400}
                             height={500}
-                            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=600&auto=format&fit=crop"
+                            src="/assets/comics-output-2.png"
                             alt="Original Portrait"
                             className="size-full object-cover"
                         />
@@ -118,7 +118,7 @@ export const HeroVariant02 = () => {
                         <Image
                             width={400}
                             height={500}
-                            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=600&auto=format&fit=crop"
+                            src="/assets/drawing-output-2.png"
                             alt="Original Portrait"
                             className="size-full object-cover"
                         />

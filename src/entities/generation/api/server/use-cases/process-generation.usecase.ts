@@ -17,8 +17,8 @@ export interface ProcessGenerationInput {
 }
 
 const STYLE_COSTS: Record<GenerationStyle, number> = {
-    comics: 0,
-    drawing: 0,
+    comics: 5,
+    drawing: 5,
 }
 
 @injectable()

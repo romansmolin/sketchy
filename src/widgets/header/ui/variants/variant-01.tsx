@@ -24,6 +24,7 @@ import {
     ArrowUpRight,
 } from 'lucide-react'
 import { navigationData } from '../../lib/header.mock'
+import { Logo } from '@/shared/components/logo/logo'
 
 export function HeaderVariant01({ className }: { className?: string }) {
     return (
@@ -39,8 +40,8 @@ export function HeaderVariant01({ className }: { className?: string }) {
                         href={navigationData.logo.href}
                         className="flex items-center gap-2 font-bold text-xl"
                     >
-                        <LayoutGrid className="h-6 w-6" />
-                        <span>{navigationData.logo.text}</span>
+                        <Logo className="" aria-hidden="true" />
+                        <span>Sketchy</span>
                     </Link>
 
                     <NavigationMenu className="hidden md:flex" delayDuration={0}>

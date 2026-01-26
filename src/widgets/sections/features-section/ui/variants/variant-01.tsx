@@ -2,41 +2,41 @@ import { Zap, Shield, Wand2, Layers, Printer, Coins, Heart } from 'lucide-react'
 
 const features = [
     {
-        title: 'Smart AI Analysis',
+        title: 'Photo-to-Sketch Engine',
         description:
-            'Our engine analyzes depth, lighting, and texture to replicate human hand-drawing techniques perfectly.',
+            'We extract edges, shading, and contrast to turn everyday photos into polished sketches.',
         icon: Wand2,
         className: 'md:col-span-3',
     },
     {
-        title: '100% Private & Secure',
+        title: 'Your Photos Stay Yours',
         description:
-            'Your photos are yours. We automatically delete all uploads and results from our servers after 24 hours.',
+            'Uploads are handled securely so you can sketch family moments, portraits, and pets with peace of mind.',
         icon: Shield,
         className: 'md:col-span-3',
     },
     {
-        title: 'Instant Results',
-        description: 'Get high-quality sketches in under 5 seconds. No queues.',
+        title: 'Fast Results',
+        description: 'Get crisp sketch outputs in seconds with no waiting queue.',
         icon: Zap,
         className: 'md:col-span-2',
     },
     {
-        title: '3 Unique Styles',
-        description: 'Switch between Graphite, Charcoal, and Ink instantly.',
+        title: 'Two Signature Styles',
+        description: 'Choose between comics and drawing styles with one click.',
         icon: Layers,
         className: 'md:col-span-2',
     },
     {
-        title: 'Print Ready',
-        description: 'Download in 4K resolution. Perfect for framing or gifts.',
+        title: 'Ready to Share',
+        description: 'Download your sketch and post it anywhere instantly.',
         icon: Printer,
         className: 'md:col-span-2',
     },
     {
-        title: 'Simple Pricing',
+        title: 'Simple Credits',
         description:
-            'Pay as you go with flexible credit packs. No monthly subscriptions, no hidden fees, just pure creativity.',
+            'Pay as you go with flexible credit packs. No subscriptions, just clean pricing.',
         icon: Coins,
         className: 'md:col-span-6',
     },
@@ -49,13 +49,13 @@ export const FeatureSectionVariant01 = () => {
                 <div className="text-center mb-16">
                     <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary bg-primary/20 text-primary text-sm font-semibold mb-6">
                         <Heart className="w-4 h-4 fill-current" />
-                        <span>Why Choose Sketchy?</span>
+                        <span>Why People Love Sketchy</span>
                     </div>
 
                     <h2 className="text-4xl md:text-6xl font-bold text-slate-900 tracking-tight mb-4">
-                        Made for{' '}
+                        Built for{' '}
                         <span className="text-primary font-serif italic relative">
-                            Creativity
+                            Photo Sketches
                             <svg
                                 className="absolute -bottom-2 left-0 w-full h-3 text-pink-300 -z-10"
                                 viewBox="0 0 100 10"
@@ -71,8 +71,8 @@ export const FeatureSectionVariant01 = () => {
                         </span>
                     </h2>
                     <p className="text-lg text-slate-500 max-w-2xl mx-auto mt-6">
-                        Experience the most advanced photo-to-sketch engine designed for creators,
-                        designers, and art lovers.
+                        Turn portraits, pets, and everyday moments into clean sketch art that feels
+                        hand-drawn.
                     </p>
                 </div>
 

@@ -4,7 +4,6 @@ import * as React from 'react'
 import {
     BookOpen,
     Bot,
-    Command,
     Frame,
     GalleryHorizontal,
     Image,
@@ -26,6 +25,7 @@ import {
     Sidebar,
 } from '@/shared/ui/sidebar'
 import { NavMain } from '../sidebar-nav-menu/sidebar-nav-menu'
+import { Logo } from '@/shared/components/logo/logo'
 
 const data = {
     user: {
@@ -102,16 +102,13 @@ export function SidebarVariant01({ ...props }: React.ComponentProps<typeof Sideb
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <a href="#">
-                                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                                    <Command className="size-4" />
+                        <SidebarMenuButton className="rounded-[unset]" size="lg" asChild>
+                            <div className="flex items-center gap-2 p-0!">
+                                <div>
+                                    <Logo aria-hidden="true" className="size-1" />
                                 </div>
-                                <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-medium">Acme Inc</span>
-                                    <span className="truncate text-xs">Enterprise</span>
-                                </div>
-                            </a>
+                                <h2 className="font-bold text-2xl">Sketchy</h2>
+                            </div>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
