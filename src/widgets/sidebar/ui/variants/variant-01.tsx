@@ -6,12 +6,15 @@ import {
     Bot,
     Command,
     Frame,
+    GalleryHorizontal,
+    Image,
     LifeBuoy,
     Map,
     PieChart,
     Send,
     Settings2,
     SquareTerminal,
+    Wallet,
 } from 'lucide-react'
 import {
     SidebarHeader,
@@ -32,89 +35,34 @@ const data = {
     },
     navMain: [
         {
-            title: 'Playground',
-            url: '#',
-            icon: SquareTerminal,
-            isActive: true,
-            items: [
-                {
-                    title: 'History',
-                    url: '#',
-                },
-                {
-                    title: 'Starred',
-                    url: '#',
-                },
-                {
-                    title: 'Settings',
-                    url: '#',
-                },
-            ],
+            title: 'Transform Images',
+            url: '/generate-image',
+            icon: Image,
+            // isActive: true,
+            // items: [
+            //     {
+            //         title: 'History',
+            //         url: '#',
+            //     },
+            //     {
+            //         title: 'Starred',
+            //         url: '#',
+            //     },
+            //     {
+            //         title: 'Settings',
+            //         url: '#',
+            //     },
+            // ],
         },
         {
-            title: 'Models',
-            url: '#',
-            icon: Bot,
-            items: [
-                {
-                    title: 'Genesis',
-                    url: '#',
-                },
-                {
-                    title: 'Explorer',
-                    url: '#',
-                },
-                {
-                    title: 'Quantum',
-                    url: '#',
-                },
-            ],
+            title: 'Gallery',
+            url: '/gallery',
+            icon: GalleryHorizontal,
         },
         {
-            title: 'Documentation',
-            url: '#',
-            icon: BookOpen,
-            items: [
-                {
-                    title: 'Introduction',
-                    url: '#',
-                },
-                {
-                    title: 'Get Started',
-                    url: '#',
-                },
-                {
-                    title: 'Tutorials',
-                    url: '#',
-                },
-                {
-                    title: 'Changelog',
-                    url: '#',
-                },
-            ],
-        },
-        {
-            title: 'Settings',
-            url: '#',
-            icon: Settings2,
-            items: [
-                {
-                    title: 'General',
-                    url: '#',
-                },
-                {
-                    title: 'Team',
-                    url: '#',
-                },
-                {
-                    title: 'Billing',
-                    url: '#',
-                },
-                {
-                    title: 'Limits',
-                    url: '#',
-                },
-            ],
+            title: 'Wallet',
+            url: '/wallet',
+            icon: Wallet,
         },
     ],
     navSecondary: [

@@ -21,7 +21,7 @@ export async function middleware(request: NextRequest) {
 
     // If accessing auth route with session, redirect to dashboard
     if (isAuthRoute && sessionToken) {
-        const url = new URL('/dashboard', request.url)
+        const url = new URL('/generate-image', request.url)
         return NextResponse.redirect(url)
     }
 

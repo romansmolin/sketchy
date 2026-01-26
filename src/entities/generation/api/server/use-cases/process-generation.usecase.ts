@@ -99,6 +99,7 @@ export class ProcessGenerationUseCase {
                 userId,
                 type: 'spend',
                 amount: -cost,
+                status: 'SUCCESSFUL',
                 reason: `${style} style transformation`,
                 generationId: generation.id,
             })
@@ -108,6 +109,7 @@ export class ProcessGenerationUseCase {
                 userId,
                 type: 'spend',
                 amount: 0,
+                status: 'SUCCESSFUL',
                 reason: `Free ${style} style transformation`,
                 generationId: generation.id,
             })

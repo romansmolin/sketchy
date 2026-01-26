@@ -42,6 +42,25 @@ export class PrismaGenerationRepository implements IGenerationRepository {
         return generations.map(this.mapToGeneration)
     }
 
+    async findGalleryByUserId(
+        userId: string,
+        limit = 20,
+        offset = 0,
+    ): Promise<Generation[]> {
+        const generations = await prisma.image_generation.findMany({
+            where: {
+                userId,
+                status: 'completed',
+                outputImageUrl: { not: null },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: limit,
+            skip: offset,
+        })
+
+        return generations.map(this.mapToGeneration)
+    }
+
     async update(id: string, input: UpdateGenerationInput): Promise<Generation> {
         const generation = await prisma.image_generation.update({
             where: { id },

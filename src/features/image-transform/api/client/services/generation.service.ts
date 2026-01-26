@@ -22,6 +22,10 @@ export interface GetGenerationsResponse {
     generations: Generation[]
 }
 
+export interface GetGalleryResponse {
+    generations: Generation[]
+}
+
 /**
  * Create a new image generation
  */
@@ -44,5 +48,15 @@ export async function createGeneration(file: File, style: 'comics' | 'drawing'):
  */
 export async function getGenerations(limit = 10): Promise<GetGenerationsResponse> {
     const response = await apiClient.get<GetGenerationsResponse>(`/api/generations?limit=${limit}`)
+    return response.data
+}
+
+/**
+ * Get user's gallery generations (completed outputs only)
+ */
+export async function getGallery(limit = 24, offset = 0): Promise<GetGalleryResponse> {
+    const response = await apiClient.get<GetGalleryResponse>(
+        `/api/generations/gallery?limit=${limit}&offset=${offset}`,
+    )
     return response.data
 }

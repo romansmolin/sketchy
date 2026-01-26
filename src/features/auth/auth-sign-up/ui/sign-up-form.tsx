@@ -30,7 +30,7 @@ export function SignUpForm() {
         try {
             setError(null)
             await signUp(data).unwrap()
-            router.push('/dashboard')
+            router.push('/generate-image')
         } catch (err) {
             const normalized = normalizeError(err)
             setError(normalized.message)

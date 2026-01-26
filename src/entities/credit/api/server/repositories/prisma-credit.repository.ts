@@ -44,8 +44,10 @@ export class PrismaCreditRepository implements ICreditRepository {
                 userId: input.userId,
                 type: input.type,
                 amount: input.amount,
+                status: input.status ?? 'SUCCESSFUL',
                 reason: input.reason || null,
                 generationId: input.generationId || null,
+                paymentTokenId: input.paymentTokenId || null,
                 createdAt: new Date(),
             },
         })
@@ -53,14 +55,38 @@ export class PrismaCreditRepository implements ICreditRepository {
         return this.mapToTransaction(transaction)
     }
 
-    async getTransactions(userId: string, limit = 50): Promise<CreditTransaction[]> {
+    async getTransactions(userId: string, limit?: number): Promise<CreditTransaction[]> {
         const transactions = await prisma.credit_transaction.findMany({
             where: { userId },
             orderBy: { createdAt: 'desc' },
-            take: limit,
+            ...(typeof limit === 'number' ? { take: limit } : {}),
         })
 
         return transactions.map(this.mapToTransaction)
+    }
+
+    async findTransactionByPaymentTokenId(
+        paymentTokenId: string,
+    ): Promise<CreditTransaction | null> {
+        const transaction = await prisma.credit_transaction.findUnique({
+            where: { paymentTokenId },
+        })
+
+        return transaction ? this.mapToTransaction(transaction) : null
+    }
+
+    async updateTransactionStatus(
+        transactionId: string,
+        status: CreditTransaction['status'],
+    ): Promise<CreditTransaction> {
+        const transaction = await prisma.credit_transaction.update({
+            where: { id: transactionId },
+            data: {
+                status,
+            },
+        })
+
+        return this.mapToTransaction(transaction)
     }
 
     private mapToUserCredits(data: any): UserCredits {
@@ -79,8 +105,10 @@ export class PrismaCreditRepository implements ICreditRepository {
             userId: data.userId,
             type: data.type,
             amount: data.amount,
+            status: data.status,
             reason: data.reason,
             generationId: data.generationId,
+            paymentTokenId: data.paymentTokenId,
             createdAt: data.createdAt,
         }
     }

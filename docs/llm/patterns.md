@@ -2,7 +2,7 @@
 
 **Purpose**: Provide a practical, enforceable set of patterns (and anti-patterns) for implementing features in this boilerplate across frontend and backend.
 **Audience**: Developers and LLMs implementing UI, API, and server modules.
-**Last Updated**: 2026-01-24
+**Last Updated**: 2026-01-26
 **Related Docs**:
 
 -   [Project Architecture](./project-architecture.md)
@@ -167,13 +167,14 @@ Rules:
 
 ## Logic Isolation in Hooks
 
-Complex UI logic should be isolated into hooks.
+Complex UI logic must be isolated into hooks.
 
 Rules:
 
 -   Hooks live near the UI that uses them.
 -   Hooks must not import server-only modules.
 -   Hooks must not perform direct Axios calls (use RTK Query hooks or trigger actions).
+-   Page views must delegate state and side effects to hooks (no god components).
 
 Recommended placement:
 
@@ -246,6 +247,7 @@ Do not do the following:
 -   Entities importing features.
 -   Sharing state between unrelated widgets via global stores by default.
 -   Using CSS selectors in E2E tests instead of `data-testid`.
+-   Page routes or views that contain feature logic instead of hooks.
 
 Specific anti-pattern examples:
 

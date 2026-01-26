@@ -2,7 +2,7 @@
 
 **Purpose**: Define the architectural rules of this boilerplate (FSD + Clean Architecture on server) so contributors and LLMs can add features without breaking boundaries.
 **Audience**: Developers and LLMs working with this codebase.
-**Last Updated**: 2026-01-24
+**Last Updated**: 2026-01-26
 **Related Docs**:
 
 -   [Project Tech Stack](./project-tech-stack.md)
@@ -133,6 +133,17 @@ Rules:
 -   Widgets may import from `features/`, `entities/`, `shared/`.
 -   Widgets should not contain business rules.
 
+### `views/` (required page modules)
+
+If a route renders a UI page, it must be implemented as a view module under `views/`.
+
+Rules:
+
+-   Each page lives in `src/views/<page>-page/`.
+-   `views/` composes `widgets/` and `features/` (and `entities/` when needed).
+-   Page state and side effects must be isolated in hooks under `features/*/model/` or `widgets/*/model/`.
+-   `views/` must not import from `src/app/` (one-way boundary).
+
 ### `pages/` (optional)
 
 If used, `pages/` acts as FSD “pages” modules (not Next.js Pages Router).
@@ -157,6 +168,8 @@ Rules:
 -   Keep it thin.
 -   No business rules.
 -   No persistence.
+-   Route pages must only render a view module from `src/views/<page>-page/`.
+-   No local state, effects, or complex JSX in `src/app/**` pages.
 
 ---
 
@@ -168,6 +181,7 @@ Rules:
 -   `entities/` → `shared/`
 -   `features/` → `entities/`, `shared/`
 -   `widgets/` → `features/`, `entities/`, `shared/`
+-   `views/` → `widgets/`, `features/`, `entities/`, `shared/`
 -   `pages/` → `widgets/`, `features/`, `entities/`, `shared/`
 -   `app/` → any layer (but must remain thin)
 
@@ -316,6 +330,7 @@ Use this as a placement decision table.
 | Concern                            | Correct Location                                                | Notes                                          |
 | ---------------------------------- | --------------------------------------------------------------- | ---------------------------------------------- |
 | Next.js pages/layouts/route groups | `src/app/`                                                      | Framework boundary. Keep thin.                 |
+| UI page modules                    | `src/views/<page>-page/`                                        | Required for all routes that render UI pages.  |
 | HTTP endpoints                     | `src/app/api/**/route.ts`                                       | Adapter only.                                  |
 | Server actions                     | `src/app/actions/`                                              | Adapter only.                                  |
 | Business rules                     | `entities/*/api/server/use-cases/` or `features/*/application/` | Prefer entity ownership; features orchestrate. |
@@ -839,6 +854,8 @@ DI exists to prevent tech coupling, but must not become “framework inside fram
 -   Resolving the DI container from core logic.
 -   Axios calls directly from UI.
 -   Mixing server-only modules into client bundles.
+-   Page routes in `src/app/**` containing state, effects, or large JSX trees.
+-   “God components” that mix view layout and feature logic instead of hooks.
 
 ---
 
@@ -861,6 +878,12 @@ When adding a new client capability:
 -   Errors are normalized.
 -   Cancellation is supported.
 -   UI uses hooks, not Axios.
+
+When adding or refactoring a page route:
+
+-   `src/app/**/page.tsx` is a thin wrapper that renders a `views/` module.
+-   Page state and side effects live in `features/*/model/` or `widgets/*/model/` hooks.
+-   The view module composes features/widgets via public APIs (no deep imports).
 
 When adding new UI components:
 

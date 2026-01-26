@@ -23,6 +23,7 @@ model user {
   credits          user_credits?
   generations      image_generation[]
   creditTransactions credit_transaction[]
+  paymentTokens    payment_token[]
 
   @@map("user")
 }
@@ -121,12 +122,15 @@ model credit_transaction {
   userId        String
   type          TransactionType
   amount        Int
+  status        CreditTransactionStatus @default(SUCCESSFUL)
   reason        String?
   generationId  String?  @unique
+  paymentTokenId String? @unique
   createdAt     DateTime @default(now())
 
   user          user     @relation(fields: [userId], references: [id], onDelete: Cascade)
   generation    image_generation? @relation(fields: [generationId], references: [id], onDelete: SetNull)
+  paymentToken  payment_token? @relation(fields: [paymentTokenId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("credit_transaction")
@@ -137,4 +141,39 @@ enum TransactionType {
   spend
   refund
   adjustment
+}
+
+enum CreditTransactionStatus {
+  PENDING
+  SUCCESSFUL
+  FAILED
+}
+
+model payment_token {
+  id          String               @id @default(cuid())
+  userId      String
+  status      PaymentTokenStatus
+  gatewayUid  String?
+  gatewayToken String?
+  rawPayload  Json?
+  amountCents Int
+  currency    String
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  user        user                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creditTransaction credit_transaction?
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("payment_token")
+}
+
+enum PaymentTokenStatus {
+  CREATED
+  PENDING
+  SUCCESSFUL
+  FAILED
+  DECLINED
+  EXPIRED
+  ERROR
 }

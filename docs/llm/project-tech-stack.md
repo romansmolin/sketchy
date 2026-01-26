@@ -405,7 +405,7 @@ export function middleware(request: NextRequest) {
     // TEMPLATE: replace with Better Auth session lookup
     const isAuthenticated = Boolean(request.cookies.get('session'))
 
-    const isProtectedPath = request.nextUrl.pathname.startsWith('/dashboard')
+    const isProtectedPath = request.nextUrl.pathname.startsWith('/generate-image')
 
     if (isProtectedPath && !isAuthenticated) {
         const url = request.nextUrl.clone()
