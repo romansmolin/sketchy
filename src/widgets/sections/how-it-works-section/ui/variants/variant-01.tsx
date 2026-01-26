@@ -32,7 +32,10 @@ const defaultSteps: HowItWorksStep[] = [
 
 export function HowItWorksVariant01({ title, subtitle, steps = defaultSteps, className }: Props) {
     return (
-        <section className={cn('w-full py-12 md:py-24 lg:py-32 bg-background', className)}>
+        <section
+            className={cn('w-full py-12 md:py-24 lg:py-32 bg-background', className)}
+            id="how-it-works"
+        >
             <div className="container px-4 md:px-6 mx-auto">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12 md:mb-24">
                     <h2 className="text-3xl font-bold text-primary tracking-tighter sm:text-4xl md:text-5xl text-foreground">

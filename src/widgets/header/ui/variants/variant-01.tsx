@@ -48,11 +48,11 @@ export function HeaderVariant01({ className }: { className?: string }) {
                         <NavigationMenuList>
                             {/* Features Dropdown */}
                             <NavigationMenuItem>
-                                <NavigationMenuTrigger className="rounded-full bg-transparent">
+                                {/* <NavigationMenuTrigger className="rounded-full bg-transparent">
                                     Features
-                                </NavigationMenuTrigger>
+                                </NavigationMenuTrigger> */}
 
-                                <NavigationMenuContent>
+                                {/* <NavigationMenuContent>
                                     <ul className="grid gap-3 p-6 w-[600px] lg:grid-cols-[.75fr_1fr]">
                                         <li className="row-span-3">
                                             <NavigationMenuLink asChild>
@@ -78,15 +78,26 @@ export function HeaderVariant01({ className }: { className?: string }) {
                                             </ListItem>
                                         ))}
                                     </ul>
-                                </NavigationMenuContent>
+                                </NavigationMenuContent> */}
+
+                                <NavigationMenuLink
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        'rounded-full bg-transparent hover:bg-transparent hover:text-foreground/80',
+                                    )}
+                                    asChild
+                                >
+                                    <Link href="#features">Features</Link>
+                                </NavigationMenuLink>
                             </NavigationMenuItem>
 
                             {/* Company Dropdown */}
                             <NavigationMenuItem>
-                                <NavigationMenuTrigger className="rounded-full bg-transparent data-[state=open]:bg-muted/50">
+                                {/* <NavigationMenuTrigger className="rounded-full bg-transparent data-[state=open]:bg-muted/50">
                                     Company
-                                </NavigationMenuTrigger>
-                                <NavigationMenuContent>
+                                </NavigationMenuTrigger> */}
+
+                                {/* <NavigationMenuContent>
                                     <div className="grid w-[600px] grid-cols-2 gap-4 p-4">
                                         <div className="flex flex-col gap-2">
                                             {navigationData.company.primary.map((item, index) => {
@@ -128,21 +139,29 @@ export function HeaderVariant01({ className }: { className?: string }) {
                                             })}
                                         </div>
                                     </div>
-                                </NavigationMenuContent>
+                                </NavigationMenuContent> */}
+
+                                <NavigationMenuLink
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        'rounded-full bg-transparent hover:bg-transparent hover:text-foreground/80',
+                                    )}
+                                    asChild
+                                >
+                                    <Link href="#how-it-works">Pricing</Link>
+                                </NavigationMenuLink>
                             </NavigationMenuItem>
 
                             {/* Pricing Link */}
                             <NavigationMenuItem>
-                                <Link href="/pricing" passHref>
-                                    <NavigationMenuLink
-                                        className={cn(
-                                            navigationMenuTriggerStyle(),
-                                            'rounded-full bg-transparent hover:bg-transparent hover:text-foreground/80',
-                                        )}
-                                    >
-                                        Pricing
-                                    </NavigationMenuLink>
-                                </Link>
+                                <NavigationMenuLink
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        'rounded-full bg-transparent hover:bg-transparent hover:text-foreground/80',
+                                    )}
+                                >
+                                    <Link href="#testimonials">Testimonials</Link>
+                                </NavigationMenuLink>
                             </NavigationMenuItem>
                         </NavigationMenuList>
                     </NavigationMenu>

@@ -2,7 +2,7 @@ import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 
 type CreditPurchaseFormProps = {
-    presets: number[]
+    presets: readonly number[]
     selectedPreset: number | null
     customAmount: string
     customCredits: number | null

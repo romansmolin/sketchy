@@ -1,11 +1,23 @@
 import { injectable } from 'inversify'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/shared/lib/database/prisma'
 import type { IPaymentTokenRepository } from '../interfaces/payment-token-repository.interface'
-import type { PaymentToken, CreatePaymentTokenInput, UpdatePaymentTokenInput } from '../../../model/types'
+import type {
+    PaymentToken,
+    CreatePaymentTokenInput,
+    UpdatePaymentTokenInput,
+} from '../../../model/types'
 
 @injectable()
 export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
     async create(input: CreatePaymentTokenInput): Promise<PaymentToken> {
+        const rawPayload =
+            input.rawPayload === undefined
+                ? undefined
+                : input.rawPayload === null
+                  ? Prisma.DbNull
+                  : (input.rawPayload as Prisma.InputJsonValue)
+
         const token = await prisma.payment_token.create({
             data: {
                 id: crypto.randomUUID(),
@@ -13,7 +25,7 @@ export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
                 status: input.status,
                 gatewayUid: input.gatewayUid ?? null,
                 gatewayToken: input.gatewayToken ?? null,
-                rawPayload: input.rawPayload ?? null,
+                rawPayload,
                 amountCents: input.amountCents,
                 currency: input.currency,
                 createdAt: new Date(),
@@ -25,13 +37,20 @@ export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
     }
 
     async update(id: string, input: UpdatePaymentTokenInput): Promise<PaymentToken> {
+        const rawPayload =
+            input.rawPayload === undefined
+                ? undefined
+                : input.rawPayload === null
+                  ? Prisma.DbNull
+                  : (input.rawPayload as Prisma.InputJsonValue)
+
         const token = await prisma.payment_token.update({
             where: { id },
             data: {
                 status: input.status,
                 gatewayUid: input.gatewayUid ?? undefined,
                 gatewayToken: input.gatewayToken ?? undefined,
-                rawPayload: input.rawPayload ?? undefined,
+                rawPayload,
                 updatedAt: new Date(),
             },
         })

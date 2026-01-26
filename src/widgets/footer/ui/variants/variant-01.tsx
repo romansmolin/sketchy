@@ -1,3 +1,4 @@
+import { FooterBankingInfo } from '@/shared/components'
 import { cn } from '@/shared/lib/css/utils'
 import React from 'react'
 
@@ -27,68 +28,55 @@ interface FooterProps {
 }
 
 export const FooterVariant01 = ({
-    logo = {
-        src: 'https://deifkwefumgah.cloudfront.net/shadcnblocks/block/block-1.svg',
-        alt: 'blocks for shadcn/ui',
-        title: 'Shadcnblocks.com',
-        url: 'https://www.shadcnblocks.com',
-    },
+    // logo = {
+    //     src: 'https://deifkwefumgah.cloudfront.net/shadcnblocks/block/block-1.svg',
+    //     alt: 'blocks for shadcn/ui',
+    //     title: 'Shadcnblocks.com',
+    //     url: 'https://www.shadcnblocks.com',
+    // },
     className,
-    tagline = 'Components made easy.',
+    tagline = 'Sketches made easy.',
     menuItems = [
         {
             title: 'Product',
             links: [
-                { text: 'Overview', url: '#' },
-                { text: 'Pricing', url: '#' },
-                { text: 'Marketplace', url: '#' },
-                { text: 'Features', url: '#' },
-                { text: 'Integrations', url: '#' },
-                { text: 'Pricing', url: '#' },
+                { text: 'Overview', url: '/' },
+                { text: 'Generate Image', url: '/generate-image' },
+                { text: 'Gallery', url: '/gallery' },
+                { text: 'Wallet', url: '/wallet' },
             ],
         },
         {
-            title: 'Company',
+            title: 'Account',
             links: [
-                { text: 'About', url: '#' },
-                { text: 'Team', url: '#' },
-                { text: 'Blog', url: '#' },
-                { text: 'Careers', url: '#' },
-                { text: 'Contact', url: '#' },
-                { text: 'Privacy', url: '#' },
+                { text: 'Sign In', url: '/auth' },
+                { text: 'Verify Email', url: '/verify-email' },
             ],
         },
         {
-            title: 'Resources',
+            title: 'Legal',
             links: [
-                { text: 'Help', url: '#' },
-                { text: 'Sales', url: '#' },
-                { text: 'Advertise', url: '#' },
-            ],
-        },
-        {
-            title: 'Social',
-            links: [
-                { text: 'Twitter', url: '#' },
-                { text: 'Instagram', url: '#' },
-                { text: 'LinkedIn', url: '#' },
+                { text: 'Terms Of Service', url: '/terms-of-service' },
+                { text: 'Privacy Policy', url: '/privacy-policy' },
+                { text: 'Return Policy', url: '/return-policy' },
             ],
         },
     ],
-    copyright = '© 2024 Shadcnblocks.com. All rights reserved.',
-    bottomLinks = [
-        { text: 'Terms and Conditions', url: '#' },
-        { text: 'Privacy Policy', url: '#' },
-    ],
-}: FooterProps) => {
+}: // copyright = '© 2025 Shadcnblocks.com. All rights reserved.',
+// bottomLinks = [
+//     { text: 'Terms of Service', url: '/terms-of-service' },
+//     { text: 'Return Policy', url: '/return-policy' },
+//     { text: 'Privacy Policy', url: '/privacy-policy' },
+// ],
+FooterProps) => {
     return (
         <section className={cn('py-32 w-full', className)}>
             <div className="container mx-auto">
                 <footer>
                     <div className="grid grid-cols-2 gap-8 lg:grid-cols-6">
-                        <div className="col-span-2 mb-8 lg:mb-0">
-                            <div className="flex items-center gap-2 lg:justify-start"></div>
-                            <p className="mt-4 font-bold">{tagline}</p>
+                        <div className="col-span-2 mb-8 lg:mb-0 mr-3 flex flex-col gap-5">
+                            <p className="font-bold">{tagline}</p>
+                            <FooterBankingInfo />
                         </div>
                         {menuItems.map((section, sectionIdx) => (
                             <div key={sectionIdx}>
@@ -106,7 +94,7 @@ export const FooterVariant01 = ({
                             </div>
                         ))}
                     </div>
-                    <div className="mt-24 flex flex-col justify-between gap-4 border-t pt-8 text-sm font-medium text-muted-foreground md:flex-row md:items-center">
+                    {/* <div className="mt-24 flex flex-col justify-between gap-4 border-t pt-8 text-sm font-medium text-muted-foreground md:flex-row md:items-center">
                         <p>{copyright}</p>
                         <ul className="flex gap-4">
                             {bottomLinks.map((link, linkIdx) => (
@@ -115,7 +103,7 @@ export const FooterVariant01 = ({
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </div> */}
                 </footer>
             </div>
         </section>
