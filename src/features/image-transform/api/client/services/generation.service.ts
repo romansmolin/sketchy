@@ -1,0 +1,48 @@
+import { apiClient } from '@/shared/api/client/axios.config'
+
+export interface Generation {
+    id: string
+    userId: string
+    style: 'comics' | 'drawing'
+    status: 'processing' | 'completed' | 'failed'
+    inputImageUrl: string | null
+    outputImageUrl: string | null
+    costCredits: number
+    errorMessage: string | null
+    createdAt: string
+    updatedAt: string
+}
+
+export interface CreateGenerationResponse {
+    id: string
+    message: string
+}
+
+export interface GetGenerationsResponse {
+    generations: Generation[]
+}
+
+/**
+ * Create a new image generation
+ */
+export async function createGeneration(file: File, style: 'comics' | 'drawing'): Promise<CreateGenerationResponse> {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('style', style)
+
+    const response = await apiClient.post<CreateGenerationResponse>('/api/generations', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    })
+
+    return response.data
+}
+
+/**
+ * Get user's generations
+ */
+export async function getGenerations(limit = 10): Promise<GetGenerationsResponse> {
+    const response = await apiClient.get<GetGenerationsResponse>(`/api/generations?limit=${limit}`)
+    return response.data
+}

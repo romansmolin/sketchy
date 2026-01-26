@@ -18,8 +18,11 @@ model user {
   updatedAt     DateTime
   image         String?
 
-  sessions  session[]
-  accounts  account[]
+  sessions         session[]
+  accounts         account[]
+  credits          user_credits?
+  generations      image_generation[]
+  creditTransactions credit_transaction[]
 
   @@map("user")
 }
@@ -66,4 +69,72 @@ model verification {
   updatedAt  DateTime
 
   @@map("verification")
+}
+
+// Image Generations
+model image_generation {
+  id              String   @id @default(cuid())
+  userId          String
+  style           GenerationStyle
+  status          GenerationStatus
+  inputImageUrl   String?
+  outputImageUrl  String?
+  costCredits     Int      @default(0)
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creditTransaction credit_transaction?
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("image_generation")
+}
+
+enum GenerationStyle {
+  comics
+  drawing
+}
+
+enum GenerationStatus {
+  processing
+  completed
+  failed
+}
+
+// User Credits
+model user_credits {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_credits")
+}
+
+// Credit Transactions
+model credit_transaction {
+  id            String   @id @default(cuid())
+  userId        String
+  type          TransactionType
+  amount        Int
+  reason        String?
+  generationId  String?  @unique
+  createdAt     DateTime @default(now())
+
+  user          user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generation    image_generation? @relation(fields: [generationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("credit_transaction")
+}
+
+enum TransactionType {
+  grant
+  spend
+  refund
+  adjustment
 }
