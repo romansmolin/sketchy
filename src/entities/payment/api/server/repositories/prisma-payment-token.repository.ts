@@ -1,5 +1,6 @@
 import { injectable } from 'inversify'
-import { Prisma } from '@prisma/client'
+import type { InputJsonValue } from '@prisma/client/runtime/client'
+import type { payment_token } from '@prisma/client'
 import { prisma } from '@/shared/lib/database/prisma'
 import type { IPaymentTokenRepository } from '../interfaces/payment-token-repository.interface'
 import type {
@@ -8,16 +9,14 @@ import type {
     UpdatePaymentTokenInput,
 } from '../../../model/types'
 
+const toJsonValue = (value: unknown | null | undefined): InputJsonValue | undefined => {
+    if (value === undefined || value === null) return undefined
+    return value as InputJsonValue
+}
+
 @injectable()
 export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
     async create(input: CreatePaymentTokenInput): Promise<PaymentToken> {
-        const rawPayload =
-            input.rawPayload === undefined
-                ? undefined
-                : input.rawPayload === null
-                  ? Prisma.DbNull
-                  : (input.rawPayload as Prisma.InputJsonValue)
-
         const token = await prisma.payment_token.create({
             data: {
                 id: crypto.randomUUID(),
@@ -25,7 +24,7 @@ export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
                 status: input.status,
                 gatewayUid: input.gatewayUid ?? null,
                 gatewayToken: input.gatewayToken ?? null,
-                rawPayload,
+                rawPayload: toJsonValue(input.rawPayload),
                 amountCents: input.amountCents,
                 currency: input.currency,
                 createdAt: new Date(),
@@ -37,20 +36,13 @@ export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
     }
 
     async update(id: string, input: UpdatePaymentTokenInput): Promise<PaymentToken> {
-        const rawPayload =
-            input.rawPayload === undefined
-                ? undefined
-                : input.rawPayload === null
-                  ? Prisma.DbNull
-                  : (input.rawPayload as Prisma.InputJsonValue)
-
         const token = await prisma.payment_token.update({
             where: { id },
             data: {
                 status: input.status,
                 gatewayUid: input.gatewayUid ?? undefined,
                 gatewayToken: input.gatewayToken ?? undefined,
-                rawPayload,
+                rawPayload: toJsonValue(input.rawPayload),
                 updatedAt: new Date(),
             },
         })
@@ -74,7 +66,7 @@ export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
         return token ? this.mapToPaymentToken(token) : null
     }
 
-    private mapToPaymentToken(data: any): PaymentToken {
+    private mapToPaymentToken(data: payment_token): PaymentToken {
         return {
             id: data.id,
             userId: data.userId,
