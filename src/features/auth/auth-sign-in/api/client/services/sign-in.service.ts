@@ -14,9 +14,10 @@ export interface SignInResponse {
 }
 
 export async function signIn(data: SignInDto): Promise<SignInResponse> {
+    const { consent: _consent, ...payload } = data
     const response = await authClient.signIn.email({
-        email: data.email,
-        password: data.password,
+        email: payload.email,
+        password: payload.password,
     })
 
     if (response.error) throw new Error(response.error.message || 'Sign in failed')

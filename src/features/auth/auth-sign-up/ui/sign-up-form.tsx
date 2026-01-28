@@ -11,7 +11,7 @@ import { normalizeError } from '@/shared/api/client/error-normalizer'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
-import { Label } from '@radix-ui/react-label'
+import { Label } from '@/shared/ui/label'
 
 export function SignUpForm() {
     const router = useRouter()
@@ -24,6 +24,9 @@ export function SignUpForm() {
         formState: { errors },
     } = useForm<SignUpDto>({
         resolver: zodResolver(signUpSchema),
+        defaultValues: {
+            consent: false,
+        },
     })
 
     const onSubmit = async (data: SignUpDto) => {
@@ -105,6 +108,59 @@ export function SignUpForm() {
                 {errors.confirmPassword && (
                     <p className="text-sm text-destructive" data-testid="confirm-password-error">
                         {errors.confirmPassword.message}
+                    </p>
+                )}
+            </div>
+
+            <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                    <input
+                        id="consent"
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                        {...register('consent')}
+                        data-testid="sign-up-consent-checkbox"
+                    />
+                    <Label
+                        htmlFor="consent"
+                        className="text-sm font-normal leading-snug text-slate-600"
+                    >
+                        I agree to the{' '}
+                        <a
+                            href="/terms-of-service"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-slate-900"
+                            data-testid="sign-up-terms-link"
+                        >
+                            Terms of Service
+                        </a>
+                        ,{' '}
+                        <a
+                            href="/privacy-policy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-slate-900"
+                            data-testid="sign-up-privacy-link"
+                        >
+                            Privacy Policy
+                        </a>
+                        , and{' '}
+                        <a
+                            href="/return-policy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-slate-900"
+                            data-testid="sign-up-return-link"
+                        >
+                            Return Policy
+                        </a>
+                        .
+                    </Label>
+                </div>
+                {errors.consent && (
+                    <p className="text-sm text-destructive" data-testid="sign-up-consent-error">
+                        {errors.consent.message}
                     </p>
                 )}
             </div>

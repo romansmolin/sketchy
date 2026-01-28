@@ -1,3 +1,6 @@
+'use client'
+
+import { useState } from 'react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 
@@ -41,6 +44,25 @@ export const CreditPurchaseForm = ({
     onCloseCheckout,
 }: CreditPurchaseFormProps) => {
     const estimatedAmount = selectedCredits ? selectedCredits * EURO_PER_CREDIT : null
+    const [isConsentOpen, setIsConsentOpen] = useState(false)
+    const [consentChecked, setConsentChecked] = useState(false)
+
+    const handleOpenConsent = () => {
+        setConsentChecked(false)
+        setIsConsentOpen(true)
+    }
+
+    const handleCloseConsent = () => {
+        setConsentChecked(false)
+        setIsConsentOpen(false)
+    }
+
+    const handleConfirmConsent = () => {
+        if (!consentChecked) return
+        setIsConsentOpen(false)
+        setConsentChecked(false)
+        onPurchase()
+    }
 
     return (
         <div className="space-y-6">
@@ -112,14 +134,97 @@ export const CreditPurchaseForm = ({
                     </div>
                     <Button
                         type="button"
-                        onClick={onPurchase}
+                        onClick={handleOpenConsent}
                         disabled={!selectedCredits || Boolean(customError) || isSubmitting}
+                        data-testid="buy-credits-button"
                         className="min-w-[160px]"
                     >
                         {isSubmitting ? 'Starting checkout...' : 'Buy credits'}
                     </Button>
                 </div>
             </div>
+
+            {isConsentOpen && (
+                <div
+                    className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4"
+                    data-testid="credits-consent-modal"
+                >
+                    <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+                        <div className="space-y-2">
+                            <p className="text-sm font-semibold text-slate-900">
+                                Confirm consent
+                            </p>
+                            <p className="text-sm text-slate-600">
+                                Please confirm you agree before proceeding to checkout.
+                            </p>
+                        </div>
+                        <div className="mt-4 flex items-start gap-2">
+                            <input
+                                id="credits-consent"
+                                type="checkbox"
+                                className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                                checked={consentChecked}
+                                onChange={(event) => setConsentChecked(event.target.checked)}
+                                data-testid="credits-consent-checkbox"
+                            />
+                            <label
+                                htmlFor="credits-consent"
+                                className="text-sm leading-snug text-slate-600"
+                            >
+                                I agree to the{' '}
+                                <a
+                                    href="/terms-of-service"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="underline hover:text-slate-900"
+                                    data-testid="credits-terms-link"
+                                >
+                                    Terms of Service
+                                </a>
+                                ,{' '}
+                                <a
+                                    href="/privacy-policy"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="underline hover:text-slate-900"
+                                    data-testid="credits-privacy-link"
+                                >
+                                    Privacy Policy
+                                </a>
+                                , and{' '}
+                                <a
+                                    href="/return-policy"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="underline hover:text-slate-900"
+                                    data-testid="credits-return-link"
+                                >
+                                    Return Policy
+                                </a>
+                                .
+                            </label>
+                        </div>
+                        <div className="mt-6 flex flex-wrap justify-end gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handleCloseConsent}
+                                data-testid="credits-consent-cancel"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="button"
+                                onClick={handleConfirmConsent}
+                                disabled={!consentChecked}
+                                data-testid="credits-consent-confirm"
+                            >
+                                Continue to checkout
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {checkoutUrl && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">

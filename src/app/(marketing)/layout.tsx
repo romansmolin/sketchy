@@ -17,11 +17,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: {
-        default: 'Sketchy',
-        template: '%s · Sketchy',
+        default: 'UseSketch',
+        template: '%s · UseSketch',
     },
     description: 'Sketches made easy.',
-    applicationName: 'Sketchy',
+    applicationName: 'UseSketch',
     robots: {
         index: true,
         follow: true,

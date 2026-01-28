@@ -24,6 +24,9 @@ export function SignInForm() {
         formState: { errors },
     } = useForm<SignInDto>({
         resolver: zodResolver(signInSchema),
+        defaultValues: {
+            consent: false,
+        },
     })
 
     const onSubmit = async (data: SignInDto) => {
@@ -73,6 +76,59 @@ export function SignInForm() {
                 {errors.password && (
                     <p className="text-sm text-destructive" data-testid="password-error">
                         {errors.password.message}
+                    </p>
+                )}
+            </div>
+
+            <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                    <input
+                        id="consent"
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                        {...register('consent')}
+                        data-testid="sign-in-consent-checkbox"
+                    />
+                    <Label
+                        htmlFor="consent"
+                        className="text-sm font-normal leading-snug text-slate-600"
+                    >
+                        I agree to the{' '}
+                        <a
+                            href="/terms-of-service"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-slate-900"
+                            data-testid="sign-in-terms-link"
+                        >
+                            Terms of Service
+                        </a>
+                        ,{' '}
+                        <a
+                            href="/privacy-policy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-slate-900"
+                            data-testid="sign-in-privacy-link"
+                        >
+                            Privacy Policy
+                        </a>
+                        , and{' '}
+                        <a
+                            href="/return-policy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-slate-900"
+                            data-testid="sign-in-return-link"
+                        >
+                            Return Policy
+                        </a>
+                        .
+                    </Label>
+                </div>
+                {errors.consent && (
+                    <p className="text-sm text-destructive" data-testid="sign-in-consent-error">
+                        {errors.consent.message}
                     </p>
                 )}
             </div>

@@ -47,7 +47,7 @@ export const FeatureSectionVariant02 = () => {
             <div className="container mx-auto px-4 max-w-6xl">
                 <div className="text-center mb-16">
                     <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-primary">
-                        Why Choose Sketchy?
+                        Why Choose UseSketch?
                     </h2>
                     <p className="text-lg text-slate-600 max-w-2xl mx-auto">
                         We&apos;ve optimized every part of the process to give you the best

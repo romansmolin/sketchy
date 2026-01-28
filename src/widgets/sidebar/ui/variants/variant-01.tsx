@@ -107,7 +107,7 @@ export function SidebarVariant01({ ...props }: React.ComponentProps<typeof Sideb
                                 <div>
                                     <Logo aria-hidden="true" className="size-1" />
                                 </div>
-                                <h2 className="font-bold text-2xl">Sketchy</h2>
+                                <h2 className="font-bold text-2xl">UseSketch</h2>
                             </div>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

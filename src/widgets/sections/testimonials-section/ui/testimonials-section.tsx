@@ -28,7 +28,7 @@ const testimonials: Testimonial[] = [
             <>
                 Finally, a sketch tool that{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">actually looks professional</span>.
-                Thanks Sketchy!
+                Thanks UseSketch!
             </>
         ),
         author: 'David',
@@ -40,7 +40,7 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                Sketchy is the{' '}
+                UseSketch is the{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">best investment I've made</span> for
                 my content this month. Photo in, sketch out — it just works.
             </>
@@ -78,7 +78,7 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                Time is money, and using Sketchy daily has been{' '}
+                Time is money, and using UseSketch daily has been{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">saving me both</span> for the last
                 two weeks 🔥
             </>
@@ -91,8 +91,10 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                We use Sketchy to keep our social content unique.{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">Sketch posts get more attention</span>{' '}
+                We use UseSketch to keep our social content unique.{' '}
+                <span className="bg-yellow-100 px-0.5 rounded">
+                    Sketch posts get more attention
+                </span>{' '}
                 immediately.
             </>
         ),
@@ -147,8 +149,8 @@ const testimonials: Testimonial[] = [
     {
         content: (
             <>
-                First posts on YT and TT with Sketchy sketches. So happy I finally took the step to
-                prioritize visual consistency.{' '}
+                First posts on YT and TT with UseSketch sketches. So happy I finally took the step
+                to prioritize visual consistency.{' '}
                 <span className="bg-yellow-100 px-0.5 rounded">Jack built an amazing app</span>{' '}
                 here.
             </>
@@ -166,7 +168,7 @@ export const TestimonialsSection = () => {
             <div className="container mx-auto px-4 max-w-7xl">
                 <div className="text-center mb-16">
                     <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900 max-w-3xl mx-auto leading-tight">
-                        Sketchy is loved by <span className="text-primary">1,283 users</span>.
+                        UseSketch is loved by <span className="text-primary">1,283 users</span>.
                         <br />
                         Here&apos;s what they are saying about their sketches.
                     </h2>

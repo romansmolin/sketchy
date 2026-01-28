@@ -30,7 +30,7 @@ export function HeaderVariant01({ className }: { className?: string }) {
                         className="flex items-center gap-2 font-bold text-xl"
                     >
                         <Logo className="" aria-hidden="true" />
-                        <span>Sketchy</span>
+                        <span>UseSketch</span>
                     </Link>
 
                     <NavigationMenu className="hidden md:flex" delayDuration={0}>

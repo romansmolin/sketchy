@@ -10,6 +10,9 @@ export const signUpSchema = z
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password'),
     name: nameSchema,
+    consent: z.boolean().refine((value) => value, {
+      message: 'Consent is required',
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',

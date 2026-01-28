@@ -49,7 +49,7 @@ export const FeatureSectionVariant01 = () => {
                 <div className="text-center mb-16">
                     <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary bg-primary/20 text-primary text-sm font-semibold mb-6">
                         <Heart className="w-4 h-4 fill-current" />
-                        <span>Why People Love Sketchy</span>
+                        <span>Why People Love UseSketch</span>
                     </div>
 
                     <h2 className="text-4xl md:text-6xl font-bold text-slate-900 tracking-tight mb-4">

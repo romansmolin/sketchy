@@ -93,6 +93,15 @@ FooterProps) => {
                                 </ul>
                             </div>
                         ))}
+                        <div data-testid="footer-company-info">
+                            <h3 className="mb-4 font-bold">Company</h3>
+                            <ul className="space-y-2 text-muted-foreground">
+                                <li>SYNEXGEN Sp. z.o.o</li>
+                                <li>ALEJA JANA PAWŁA II, nr 27, lok.</li>
+                                <li>WARSZAWA, 00-867, POLSKA</li>
+                                <li>KRS: 0001185091</li>
+                            </ul>
+                        </div>
                     </div>
                     {/* <div className="mt-24 flex flex-col justify-between gap-4 border-t pt-8 text-sm font-medium text-muted-foreground md:flex-row md:items-center">
                         <p>{copyright}</p>

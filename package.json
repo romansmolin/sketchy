@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "verify:api": "bash scripts/verify-public-api.sh"
+    "verify:api": "bash scripts/verify-public-api.sh",
+    "e2e:install": "playwright install --with-deps",
+    "e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "e2e:ui": "playwright test -c tests/e2e/playwright.config.ts --ui",
+    "e2e:report": "playwright show-report playwright-report",
+    "e2e:debug": "PWDEBUG=1 playwright test -c tests/e2e/playwright.config.ts"
   },
   "dependencies": {
     "@google/genai": "^1.38.0",

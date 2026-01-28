@@ -10,7 +10,7 @@ export const FooterBankingInfo = ({ className }: FooterImgProps) => {
             viewBox="0.00 0.00 1250.00 100.00"
             className={className}
         >
-            <g stroke-width="2.00" fill="none" strokeLinecap="butt">
+            <g strokeWidth="2.00" fill="none" strokeLinecap="butt">
                 <path
                     stroke="#fb800e"
                     vectorEffect="non-scaling-stroke"

@@ -11,10 +11,11 @@ export interface SignUpResponse {
 }
 
 export async function signUp(data: SignUpDto): Promise<SignUpResponse> {
+    const { consent: _consent, ...payload } = data
     const response = await authClient.signUp.email({
-        email: data.email,
-        password: data.password,
-        name: data.name,
+        email: payload.email,
+        password: payload.password,
+        name: payload.name,
     })
 
     if (response.error) throw new Error(response.error.message || 'Sign up failed')
@@ -22,8 +23,8 @@ export async function signUp(data: SignUpDto): Promise<SignUpResponse> {
     return {
         user: {
             id: response.data?.user?.id || '',
-            email: response.data?.user?.email || data.email,
-            name: response.data?.user?.name || data.name,
+            email: response.data?.user?.email || payload.email,
+            name: response.data?.user?.name || payload.name,
         },
         message: 'Account created successfully',
     }
