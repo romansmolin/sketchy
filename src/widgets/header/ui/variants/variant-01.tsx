@@ -5,24 +5,13 @@ import Link from 'next/link'
 import { cn } from '@/shared/lib/css/utils'
 import {
     NavigationMenu,
-    NavigationMenuContent,
     NavigationMenuItem,
     NavigationMenuLink,
     NavigationMenuList,
-    NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from '@/shared/ui/navigation-menu'
 import { Button } from '@/shared/ui/button'
-import {
-    LayoutGrid,
-    Users,
-    Star,
-    Handshake,
-    FileText,
-    Leaf,
-    HelpCircle,
-    ArrowUpRight,
-} from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { navigationData } from '../../lib/header.mock'
 import { Logo } from '@/shared/components/logo/logo'
 
@@ -155,12 +144,13 @@ export function HeaderVariant01({ className }: { className?: string }) {
                             {/* Pricing Link */}
                             <NavigationMenuItem>
                                 <NavigationMenuLink
+                                    href="#testimonials"
                                     className={cn(
                                         navigationMenuTriggerStyle(),
                                         'rounded-full bg-transparent hover:bg-transparent hover:text-foreground/80',
                                     )}
                                 >
-                                    <Link href="#testimonials">Testimonials</Link>
+                                    Testimonials
                                 </NavigationMenuLink>
                             </NavigationMenuItem>
                         </NavigationMenuList>
