@@ -96,10 +96,12 @@ FooterProps) => {
                         <div data-testid="footer-company-info">
                             <h3 className="mb-4 font-bold">Company</h3>
                             <ul className="space-y-2 text-muted-foreground">
-                                <li>SYNEXGEN Sp. z.o.o</li>
-                                <li>ALEJA JANA PAWŁA II, nr 27, lok.</li>
-                                <li>WARSZAWA, 00-867, POLSKA</li>
-                                <li>KRS: 0001185091</li>
+                                <li>DIGIWEB SOLUTIONS LTD</li>
+                                <li>Company number: 16726411</li>
+                                <li>128 CITY ROAD</li>
+                                <li>LONDON</li>
+                                <li>UNITED KINGDOM</li>
+                                <li>EC1V 2NX</li>
                             </ul>
                         </div>
                     </div>
