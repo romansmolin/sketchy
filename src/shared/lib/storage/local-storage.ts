@@ -1,12 +1,28 @@
-import fs from 'fs/promises'
-import path from 'path'
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 
-/**
- * Local filesystem storage for generations
- * Stores files in public/storage/generations/{userId}/{generationId}/
- */
+const s3 = new S3Client({
+    region: process.env.AWS_S3_REGION!,
+    credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+    },
+})
 
-const STORAGE_BASE = path.join(process.cwd(), 'public', 'storage', 'generations')
+const BUCKET = process.env.AWS_S3_BUCKET!
+
+function getContentType(extension: string): string {
+    const types: Record<string, string> = {
+        '.jpeg': 'image/jpeg',
+        '.jpg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+    }
+    return types[extension] || 'application/octet-stream'
+}
+
+function getPublicUrl(key: string): string {
+    return `https://${BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${key}`
+}
 
 export class LocalStorage {
     /**
@@ -18,15 +34,19 @@ export class LocalStorage {
         file: Buffer,
         extension: string,
     ): Promise<string> {
-        const dir = path.join(STORAGE_BASE, userId, generationId)
-        await fs.mkdir(dir, { recursive: true })
-
         const filename = `input${extension}`
-        const filepath = path.join(dir, filename)
-        await fs.writeFile(filepath, file)
+        const key = `generations/${userId}/${generationId}/${filename}`
 
-        // Return public URL path
-        return `/storage/generations/${userId}/${generationId}/${filename}`
+        await s3.send(
+            new PutObjectCommand({
+                Bucket: BUCKET,
+                Key: key,
+                Body: file,
+                ContentType: getContentType(extension),
+            }),
+        )
+
+        return getPublicUrl(key)
     }
 
     /**
@@ -38,32 +58,41 @@ export class LocalStorage {
         file: Buffer,
         extension: string,
     ): Promise<string> {
-        const dir = path.join(STORAGE_BASE, userId, generationId)
-        await fs.mkdir(dir, { recursive: true })
-
         const filename = `output${extension}`
-        const filepath = path.join(dir, filename)
-        await fs.writeFile(filepath, file)
+        const key = `generations/${userId}/${generationId}/${filename}`
 
-        // Return public URL path
-        return `/storage/generations/${userId}/${generationId}/${filename}`
-    }
+        await s3.send(
+            new PutObjectCommand({
+                Bucket: BUCKET,
+                Key: key,
+                Body: file,
+                ContentType: getContentType(extension),
+            }),
+        )
 
-    /**
-     * Read file from storage
-     */
-    static async readFile(publicUrl: string): Promise<Buffer> {
-        // Convert public URL to filesystem path
-        const relativePath = publicUrl.replace('/storage/generations/', '')
-        const filepath = path.join(STORAGE_BASE, relativePath)
-        return await fs.readFile(filepath)
+        return getPublicUrl(key)
     }
 
     /**
      * Delete generation files
      */
     static async deleteGeneration(userId: string, generationId: string): Promise<void> {
-        const dir = path.join(STORAGE_BASE, userId, generationId)
-        await fs.rm(dir, { recursive: true, force: true })
+        const prefixes = ['input', 'output']
+        const extensions = ['.jpeg', '.png', '.webp']
+
+        for (const prefix of prefixes) {
+            for (const ext of extensions) {
+                try {
+                    await s3.send(
+                        new DeleteObjectCommand({
+                            Bucket: BUCKET,
+                            Key: `generations/${userId}/${generationId}/${prefix}${ext}`,
+                        }),
+                    )
+                } catch {
+                    // Ignore - file may not exist with this extension
+                }
+            }
+        }
     }
 }
