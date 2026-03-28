@@ -8,7 +8,10 @@ export async function middleware(request: NextRequest) {
     const sessionToken = request.cookies.get('better-auth.session_token')
 
     // Protected routes that require authentication
-    const isProtectedRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/app')
+    const isProtectedRoute =
+        pathname.startsWith('/dashboard') ||
+        pathname.startsWith('/app') ||
+        pathname.startsWith('/generate-image')
 
     // Auth routes that should redirect to dashboard if already authenticated
     const isAuthRoute = pathname.startsWith('/auth')

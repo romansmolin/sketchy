@@ -6,5 +6,5 @@ export type { HeroSectionProps, HeroVariant } from './hero-section'
 export { FeatureSection } from './features-section'
 export { HowItWorksSection } from './how-it-works-section'
 
-export { TestimonialsSection } from './testimonials-section'
+export { InterestingFeatureSection } from './testimonials-section'
 export { FaqSection } from './faq-section'

@@ -1,229 +1,118 @@
-import { Star, Twitter } from 'lucide-react'
+import { Sparkles, ArrowRight, Palette, Clock, ImageDown, Repeat } from 'lucide-react'
 
-const ProductHuntIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path
-            d="M8 16C12.4183 16 16 12.4183 16 8C16 3.58172 12.4183 0 8 0C3.58172 0 0 3.58172 0 8C0 12.4183 3.58172 16 8 16Z"
-            fill="#FF6154"
-        />
-        <path
-            d="M10.2 8.4H8.6V10.4H7V5.6H10.2C11.08 5.6 11.8 6.23 11.8 7C11.8 7.77 11.08 8.4 10.2 8.4Z"
-            fill="white"
-        />
-    </svg>
-)
-
-interface Testimonial {
-    content: React.ReactNode
-    author: string
-    handle: string
-    avatar: string
-    platform: 'twitter' | 'producthunt'
-    image?: string
-}
-
-const testimonials: Testimonial[] = [
+const features = [
     {
-        content: (
-            <>
-                Finally, a sketch tool that{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">actually looks professional</span>.
-                Thanks UseSketch!
-            </>
-        ),
-        author: 'David',
-        handle: '@ninthdensity',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=David',
-        platform: 'twitter',
-        image: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?w=500&auto=format&fit=crop&q=60',
+        title: 'Comics & Drawing Styles',
+        description:
+            'Switch between bold comic-book lines and soft pencil-drawn shading with a single click. Each style is tuned to preserve the character of your original photo.',
+        icon: Palette,
+        className: 'md:col-span-4 md:row-span-2',
+        highlight: true,
     },
     {
-        content: (
-            <>
-                UseSketch is the{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">best investment I've made</span> for
-                my content this month. Photo in, sketch out — it just works.
-            </>
-        ),
-        author: 'Fer',
-        handle: '@fer_chvs',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Fer',
-        platform: 'twitter',
+        title: 'Instant Processing',
+        description: 'Most sketches are ready in under 10 seconds — no queue, no waiting.',
+        icon: Clock,
+        className: 'md:col-span-2',
     },
     {
-        content: (
-            <>
-                The drawing style is my favorite.{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">Saved me so much time</span> not
-                sketching manually.
-            </>
-        ),
-        author: 'Patty',
-        handle: '@pattybuilds',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Patty',
-        platform: 'twitter',
+        title: 'High-Res Downloads',
+        description: 'Export at full resolution, ready for print or social media.',
+        icon: ImageDown,
+        className: 'md:col-span-2',
     },
     {
-        content: (
-            <>
-                Best <span className="bg-yellow-100 px-0.5 rounded">price/quality</span> for
-                photo-to-sketch tools by far.
-            </>
-        ),
-        author: 'Yorgo Hoebeke',
-        handle: '@yorgohoebeke',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Yorgo',
-        platform: 'twitter',
+        title: 'Before & After Preview',
+        description:
+            'See your original photo side-by-side with the sketch so you can compare and fine-tune before downloading.',
+        icon: Repeat,
+        className: 'md:col-span-4',
     },
     {
-        content: (
-            <>
-                Time is money, and using UseSketch daily has been{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">saving me both</span> for the last
-                two weeks 🔥
-            </>
-        ),
-        author: 'Soto Montero',
-        handle: '@thesotomontero',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Soto',
-        platform: 'twitter',
-    },
-    {
-        content: (
-            <>
-                We use UseSketch to keep our social content unique.{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">
-                    Sketch posts get more attention
-                </span>{' '}
-                immediately.
-            </>
-        ),
-        author: 'Santy Gegenschatz',
-        handle: '@santygegen',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Santy',
-        platform: 'twitter',
-    },
-    {
-        content: (
-            <>
-                Amazing tool at an{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">amazing price</span> 🔥🔥
-            </>
-        ),
-        author: 'Andrei Bogdan',
-        handle: '@TheAndreiBogdan',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Andrei',
-        platform: 'producthunt',
-    },
-    {
-        content: (
-            <>
-                Super impressed by the UX. I went from a photo to a{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">
-                    completed sketch in under a minute
-                </span>
-                . Very smooth.
-            </>
-        ),
-        author: 'Alien',
-        handle: '@aliwndrhlm',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alien',
-        platform: 'twitter',
-    },
-    {
-        content: (
-            <>
-                Literally no easier way to create sketch avatars. Similar quality is 10x more
-                expensive elsewhere.{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">
-                    Every creator should be using this
-                </span>
-                .
-            </>
-        ),
-        author: 'Noah Solomon',
-        handle: '@noah_solomon1',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Noah',
-        platform: 'producthunt',
-    },
-    {
-        content: (
-            <>
-                First posts on YT and TT with UseSketch sketches. So happy I finally took the step
-                to prioritize visual consistency.{' '}
-                <span className="bg-yellow-100 px-0.5 rounded">Jack built an amazing app</span>{' '}
-                here.
-            </>
-        ),
-        author: 'Max Blade',
-        handle: '@_MaxBlade',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Max',
-        platform: 'twitter',
+        title: 'Edge & Shading Detection',
+        description:
+            'Our engine reads contours, lighting, and contrast to produce sketches that feel hand-drawn — not filtered.',
+        icon: Sparkles,
+        className: 'md:col-span-2',
     },
 ]
 
-export const TestimonialsSection = () => {
+export const InterestingFeatureSection = () => {
     return (
-        <section className="py-24 bg-slate-50 border-y border-slate-200" id="testimonials">
-            <div className="container mx-auto px-4 max-w-7xl">
+        <section className="py-24 bg-slate-50 border-y border-slate-200" id="interesting-features">
+            <div className="container mx-auto px-4 max-w-6xl">
                 <div className="text-center mb-16">
-                    <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900 max-w-3xl mx-auto leading-tight">
-                        UseSketch is loved by <span className="text-primary">1,283 users</span>.
-                        <br />
-                        Here&apos;s what they are saying about their sketches.
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-slate-700 text-sm font-semibold mb-6">
+                        <Sparkles className="w-4 h-4 text-primary" />
+                        <span>What Makes Us Different</span>
+                    </div>
+
+                    <h2 className="text-4xl md:text-6xl font-bold text-slate-900 tracking-tight mb-4">
+                        Features that{' '}
+                        <span className="text-primary font-serif italic relative">
+                            stand out
+                            <svg
+                                className="absolute -bottom-2 left-0 w-full h-3 text-pink-300 -z-10"
+                                viewBox="0 0 100 10"
+                                preserveAspectRatio="none"
+                            >
+                                <path
+                                    d="M0 5 Q 50 10 100 5"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                    fill="none"
+                                />
+                            </svg>
+                        </span>
                     </h2>
+                    <p className="text-lg text-slate-500 max-w-2xl mx-auto mt-6">
+                        More than a filter — UseSketch understands your photo and recreates it as real
+                        sketch art.
+                    </p>
                 </div>
 
-                <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-                    {testimonials.map((testimonial, index) => (
+                <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+                    {features.map((feature, index) => (
                         <div
                             key={index}
-                            className="break-inside-avoid bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow duration-300"
+                            className={`
+                                ${feature.className}
+                                group relative rounded-3xl border bg-white
+                                ${feature.highlight ? 'border-primary shadow-lg shadow-pink-100/40 p-10' : 'border-slate-200 p-8'}
+                                hover:border-primary hover:shadow-md hover:shadow-pink-100/30
+                                transition-all duration-300 flex flex-col items-start
+                            `}
                         >
-                            {testimonial.image && (
-                                <div className="mb-4 rounded-xl overflow-hidden">
-                                    <img
-                                        src={testimonial.image}
-                                        alt="User result"
-                                        className="w-full h-auto object-cover"
-                                    />
-                                </div>
-                            )}
-
-                            <div className="flex gap-0.5 text-yellow-400 mb-4">
-                                {[...Array(5)].map((_, i) => (
-                                    <Star key={i} className="w-4 h-4 fill-current" />
-                                ))}
+                            <div
+                                className={`
+                                    w-12 h-12 rounded-2xl flex items-center justify-center mb-6
+                                    ${feature.highlight ? 'bg-primary/10 border border-primary' : 'bg-slate-100 border border-slate-200'}
+                                    group-hover:scale-110 transition-transform duration-300
+                                `}
+                            >
+                                <feature.icon
+                                    className={`w-6 h-6 ${feature.highlight ? 'text-primary' : 'text-slate-600 group-hover:text-primary'} transition-colors duration-300`}
+                                />
                             </div>
 
-                            <p className="text-slate-700 text-[15px] leading-relaxed mb-6 font-medium">
-                                "{testimonial.content}"
+                            <h3
+                                className={`font-bold text-slate-900 mb-3 ${feature.highlight ? 'text-2xl md:text-3xl' : 'text-xl'}`}
+                            >
+                                {feature.title}
+                            </h3>
+
+                            <p
+                                className={`text-slate-600 leading-relaxed ${feature.highlight ? 'text-lg' : ''}`}
+                            >
+                                {feature.description}
                             </p>
 
-                            <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-50">
-                                <div className="flex items-center gap-3">
-                                    <img
-                                        src={testimonial.avatar}
-                                        alt={testimonial.author}
-                                        className="w-10 h-10 rounded-full bg-slate-100"
-                                    />
-                                    <div className="flex flex-col">
-                                        <span className="font-bold text-slate-900 text-sm">
-                                            {testimonial.author}
-                                        </span>
-                                        <span className="text-xs text-slate-400">
-                                            {testimonial.handle}
-                                        </span>
-                                    </div>
+                            {feature.highlight && (
+                                <div className="mt-8 inline-flex items-center gap-2 text-primary font-semibold text-sm group-hover:gap-3 transition-all duration-300">
+                                    <span>Try it now</span>
+                                    <ArrowRight className="w-4 h-4" />
                                 </div>
-                                <div className="text-slate-400">
-                                    {testimonial.platform === 'twitter' ? (
-                                        <Twitter className="w-4 h-4 fill-current text-blue-400" />
-                                    ) : (
-                                        <ProductHuntIcon />
-                                    )}
-                                </div>
-                            </div>
+                            )}
                         </div>
                     ))}
                 </div>

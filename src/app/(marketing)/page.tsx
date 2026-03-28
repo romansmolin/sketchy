@@ -1,7 +1,7 @@
 import {
     HeroSection,
     FeatureSection,
-    TestimonialsSection,
+    InterestingFeatureSection,
     FaqSection,
     HowItWorksSection,
 } from '@/widgets/sections'
@@ -12,7 +12,7 @@ export default function Home() {
             <HeroSection variant="variant-02" />
             <FeatureSection variant="variant-01" />
             <HowItWorksSection />
-            <TestimonialsSection />
+            <InterestingFeatureSection />
             <FaqSection />
         </main>
     )

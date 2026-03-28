@@ -1,1 +1,1 @@
-export { TestimonialsSection } from './ui/testimonials-section'
+export { InterestingFeatureSection } from './ui/testimonials-section'
