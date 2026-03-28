@@ -7,16 +7,22 @@ import { auth } from './auth.config';
  */
 export async function getSession() {
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get('better-auth.session_token')?.value;
+  const sessionToken =
+    cookieStore.get('__Secure-better-auth.session_token')?.value ||
+    cookieStore.get('better-auth.session_token')?.value;
 
   if (!sessionToken) {
     return null;
   }
 
+  const cookieName = cookieStore.get('__Secure-better-auth.session_token')
+    ? '__Secure-better-auth.session_token'
+    : 'better-auth.session_token';
+
   try {
     const session = await auth.api.getSession({
       headers: {
-        cookie: `better-auth.session_token=${sessionToken}`,
+        cookie: `${cookieName}=${sessionToken}`,
       },
     });
 
