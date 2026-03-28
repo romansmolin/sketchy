@@ -22,6 +22,21 @@ export const auth = betterAuth({
     session: {
         expiresIn: 60 * 60 * 24 * 7, // 7 days
         updateAge: 60 * 60 * 24, // 1 day
+        cookieCache: {
+            enabled: true,
+            maxAge: 60 * 5, // 5 minutes
+        },
+    },
+    advanced: {
+        cookiePrefix: 'better-auth',
+        crossSubDomainCookies: {
+            enabled: process.env.NODE_ENV === 'production',
+        },
+        defaultCookieAttributes: {
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+        },
     },
     secret: process.env.BETTER_AUTH_SECRET || 'fallback-secret-for-development',
     baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
