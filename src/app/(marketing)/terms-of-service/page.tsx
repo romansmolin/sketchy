@@ -1,3 +1,10 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Terms of Service',
+    description: 'Read the UseSketch terms of service governing use of our photo-to-sketch platform.',
+}
+
 export default function TermsOfServicePage() {
     return (
         <main className="min-h-screen bg-background">

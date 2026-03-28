@@ -15,8 +15,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-    title: 'Authentication',
-    description: 'Sign in or sign up',
+    title: 'Sign In · UseSketch',
+    description: 'Sign in or create an account to start turning your photos into sketches.',
+    robots: { index: false, follow: false },
 }
 
 export default function AuthLayout({ children }: { children: ReactNode }) {

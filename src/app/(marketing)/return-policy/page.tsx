@@ -1,3 +1,10 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Return Policy',
+    description: 'Understand the UseSketch refund and return policy for credit purchases.',
+}
+
 export default function ReturnPolicyPage() {
     return (
         <main className="min-h-screen bg-background">

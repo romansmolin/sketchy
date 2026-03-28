@@ -1,3 +1,10 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Privacy Policy',
+    description: 'Learn how UseSketch collects, uses, and protects your personal data and uploaded photos.',
+}
+
 export default function PrivacyPolicyPage() {
     return (
         <main className="min-h-screen bg-background">

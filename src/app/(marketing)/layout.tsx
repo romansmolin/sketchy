@@ -15,16 +15,51 @@ const geistMono = Geist_Mono({
     subsets: ['latin'],
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://usesketch.com'
+
 export const metadata: Metadata = {
     title: {
-        default: 'UseSketch',
+        default: 'UseSketch — Turn Photos into Sketches in Seconds',
         template: '%s · UseSketch',
     },
-    description: 'Sketches made easy.',
+    description:
+        'Transform your photos into stunning pencil drawings and comic-style sketches with AI. Upload a photo, pick a style, and download your sketch in seconds.',
     applicationName: 'UseSketch',
+    metadataBase: new URL(siteUrl),
+    keywords: [
+        'photo to sketch',
+        'AI sketch generator',
+        'pencil drawing from photo',
+        'comic style photo',
+        'sketch converter',
+        'photo to drawing',
+    ],
+    authors: [{ name: 'UseSketch' }],
+    creator: 'UseSketch',
+    openGraph: {
+        type: 'website',
+        locale: 'en_US',
+        siteName: 'UseSketch',
+        title: 'UseSketch — Turn Photos into Sketches in Seconds',
+        description:
+            'Transform your photos into stunning pencil drawings and comic-style sketches with AI. Upload, pick a style, download.',
+        url: siteUrl,
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'UseSketch — Turn Photos into Sketches in Seconds',
+        description:
+            'Transform your photos into stunning pencil drawings and comic-style sketches with AI.',
+        creator: '@usesketch',
+    },
     robots: {
         index: true,
         follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            'max-image-preview': 'large',
+        },
     },
 }
 
