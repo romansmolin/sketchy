@@ -13,6 +13,7 @@ import {
     Send,
     Settings2,
     SquareTerminal,
+    UserCog,
     Wallet,
 } from 'lucide-react'
 import {
@@ -63,6 +64,11 @@ const data = {
             title: 'Wallet',
             url: '/wallet',
             icon: Wallet,
+        },
+        {
+            title: 'Account',
+            url: '/account',
+            icon: UserCog,
         },
     ],
     navSecondary: [

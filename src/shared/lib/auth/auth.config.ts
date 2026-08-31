@@ -12,6 +12,13 @@ export const auth = betterAuth({
         requireEmailVerification: false,
         // If you want to enable email verification, configure emailVerification below
     },
+    user: {
+        // Allow account self-deletion. Password-based users confirm with their
+        // password; no email verification flow is wired up yet.
+        deleteUser: {
+            enabled: true,
+        },
+    },
     socialProviders: {
         google: {
             clientId: process.env.GOOGLE_CLIENT_ID || '',
