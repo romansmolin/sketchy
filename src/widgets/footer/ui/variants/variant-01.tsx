@@ -98,10 +98,12 @@ FooterProps) => {
                             <ul className="space-y-2 text-muted-foreground">
                                 <li>DIGIWEB SOLUTIONS LTD</li>
                                 <li>Company number: 16726411</li>
-                                <li>128 CITY ROAD</li>
+                                <li>SUITE 6038</li>
+                                <li>128 ALDERSGATE STREET</li>
+                                <li>BARBICAN</li>
                                 <li>LONDON</li>
-                                <li>UNITED KINGDOM</li>
-                                <li>EC1V 2NX</li>
+                                <li>ENGLAND</li>
+                                <li>EC1A 4AE</li>
                             </ul>
                         </div>
                     </div>

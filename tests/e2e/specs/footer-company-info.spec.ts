@@ -8,10 +8,12 @@ test.describe('Footer company info', () => {
         await expect(companyInfo).toBeVisible()
         await expect(companyInfo).toContainText('DIGIWEB SOLUTIONS LTD')
         await expect(companyInfo).toContainText('Company number: 16726411')
-        await expect(companyInfo).toContainText('128 CITY ROAD')
+        await expect(companyInfo).toContainText('SUITE 6038')
+        await expect(companyInfo).toContainText('128 ALDERSGATE STREET')
+        await expect(companyInfo).toContainText('BARBICAN')
         await expect(companyInfo).toContainText('LONDON')
-        await expect(companyInfo).toContainText('UNITED KINGDOM')
-        await expect(companyInfo).toContainText('EC1V 2NX')
+        await expect(companyInfo).toContainText('ENGLAND')
+        await expect(companyInfo).toContainText('EC1A 4AE')
     })
 
     test('includes the company registration number', async ({ page }) => {
