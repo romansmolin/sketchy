@@ -101,8 +101,8 @@ export class ImageProcessor {
                 return { valid: false, error: 'Invalid image format' }
             }
 
-            if (!['jpeg', 'png', 'webp'].includes(metadata.format)) {
-                return { valid: false, error: 'Unsupported format. Use JPEG, PNG, or WebP' }
+            if (!['jpeg', 'png'].includes(metadata.format)) {
+                return { valid: false, error: 'Unsupported format. Use JPEG or PNG' }
             }
 
             return { valid: true }

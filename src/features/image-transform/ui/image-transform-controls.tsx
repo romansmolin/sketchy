@@ -66,7 +66,7 @@ export function ImageTransformControls({
                                     : 'Click or drag image'}
                             </p>
                             <p className="text-sm text-muted-foreground mt-2">
-                                PNG, JPEG, WebP (max 5MB)
+                                PNG, JPEG (max 5MB)
                             </p>
                         </div>
                     </div>

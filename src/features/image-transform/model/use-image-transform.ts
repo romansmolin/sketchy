@@ -77,7 +77,7 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
         }
 
         if (error.code === 'file-invalid-type') {
-            toast.error('Unsupported format. Use PNG, JPEG, or WebP')
+            toast.error('Unsupported format. Use PNG or JPEG')
             return
         }
 
@@ -90,7 +90,6 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
         accept: {
             'image/png': ['.png'],
             'image/jpeg': ['.jpg', '.jpeg'],
-            'image/webp': ['.webp'],
         },
         multiple: false,
         maxSize: MAX_FILE_SIZE,

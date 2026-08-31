@@ -66,30 +66,46 @@ export class ProcessGenerationUseCase {
             inputImageUrl: inputUrl,
         })
 
-        // 6. Process image with selected style via Gemini
-        const prompt = this.buildPrompt(style)
-        const outputDataUrl = await this.geminiAiService.generateImage({
-            prompt,
-            imageBuffer: fileBuffer,
-            mimeType,
-        })
+        // 6-8. Process image via Gemini, save output, mark completed.
+        // On any failure, mark the generation as failed (so it does not hang in
+        // `processing`) and rethrow without deducting credits.
+        try {
+            const prompt = this.buildPrompt(style)
+            const outputDataUrl = await this.geminiAiService.generateImage({
+                prompt,
+                imageBuffer: fileBuffer,
+                mimeType,
+            })
 
-        const { buffer: outputBuffer, extension: outputExtension } =
-            this.parseDataUrl(outputDataUrl)
+            const { buffer: outputBuffer, extension: outputExtension } =
+                this.parseDataUrl(outputDataUrl)
 
-        // 7. Save output image
-        const outputUrl = await LocalStorage.saveOutput(
-            userId,
-            generation.id,
-            outputBuffer,
-            outputExtension,
-        )
+            const outputUrl = await LocalStorage.saveOutput(
+                userId,
+                generation.id,
+                outputBuffer,
+                outputExtension,
+            )
 
-        // 8. Update generation as completed
-        await this.generationRepo.update(generation.id, {
-            status: 'completed',
-            outputImageUrl: outputUrl,
-        })
+            await this.generationRepo.update(generation.id, {
+                status: 'completed',
+                outputImageUrl: outputUrl,
+            })
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : 'Image generation failed'
+            console.error('[ProcessGenerationUseCase] generation failed', {
+                generationId: generation.id,
+                userId,
+                style,
+                message,
+            })
+            await this.generationRepo.update(generation.id, {
+                status: 'failed',
+                errorMessage: message,
+            })
+            throw error
+        }
 
         // 9. Deduct credits and log transaction
         if (cost > 0) {
