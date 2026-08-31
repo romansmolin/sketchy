@@ -3,12 +3,16 @@
 import { useState } from 'react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { EURO_PER_CREDIT } from '@/shared/config/credit-pricing.config'
 
 type CreditPurchaseFormProps = {
     presets: readonly number[]
+    minEuro: number
+    maxEuro: number
     selectedPreset: number | null
     customAmount: string
     customCredits: number | null
+    customChargeEuro: number | null
     customError: string | null
     selectedCredits: number | null
     checkoutUrl: string | null
@@ -18,8 +22,6 @@ type CreditPurchaseFormProps = {
     onPurchase: () => void
     onCloseCheckout: () => void
 }
-
-const EURO_PER_CREDIT = 0.02
 
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -31,9 +33,12 @@ const formatCurrency = (value: number) => {
 
 export const CreditPurchaseForm = ({
     presets,
+    minEuro,
+    maxEuro,
     selectedPreset,
     customAmount,
     customCredits,
+    customChargeEuro,
     customError,
     selectedCredits,
     checkoutUrl,
@@ -75,6 +80,7 @@ export const CreditPurchaseForm = ({
                             <button
                                 key={credits}
                                 type="button"
+                                data-testid={`preset-${credits}`}
                                 onClick={() => onSelectPreset(credits)}
                                 className={`rounded-2xl border px-4 py-3 text-left transition ${
                                     isActive
@@ -83,12 +89,12 @@ export const CreditPurchaseForm = ({
                                 }`}
                             >
                                 <p className="text-xs uppercase tracking-[0.2em] opacity-70">
-                                    Credits
+                                    Pack
                                 </p>
-                                <p className="mt-2 text-2xl font-semibold">{credits}</p>
-                                <p className="mt-1 text-xs opacity-70">
+                                <p className="mt-2 text-2xl font-semibold">
                                     {formatCurrency(credits * EURO_PER_CREDIT)}
                                 </p>
+                                <p className="mt-1 text-xs opacity-70">{credits} credits</p>
                             </button>
                         )
                     })}
@@ -98,22 +104,33 @@ export const CreditPurchaseForm = ({
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <p className="text-sm font-semibold text-slate-800">Custom amount</p>
-                    <span className="text-xs text-slate-500">€0.02 per credit</span>
+                    <span className="text-xs text-slate-500">
+                        Min {formatCurrency(minEuro)} · Max {formatCurrency(maxEuro)}
+                    </span>
                 </div>
                 <Input
                     type="number"
                     inputMode="decimal"
-                    step="0.02"
-                    min="0"
-                    placeholder="Enter amount in EUR"
+                    step="0.01"
+                    min={minEuro}
+                    max={maxEuro}
+                    placeholder={`Enter amount in EUR (from ${formatCurrency(minEuro)})`}
                     value={customAmount}
                     onChange={(event) => onCustomAmountChange(event.target.value)}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <span>
-                        {customCredits ? `${customCredits} credits` : 'Enter an amount to see credits'}
+                    <span data-testid="custom-credits-preview">
+                        {customCredits
+                            ? `You'll get ${customCredits} credits (${formatCurrency(
+                                  customChargeEuro ?? customCredits * EURO_PER_CREDIT,
+                              )})`
+                            : 'Enter an amount to see credits'}
                     </span>
-                    {customError && <span className="text-rose-500">{customError}</span>}
+                    {customError && (
+                        <span className="text-rose-500" data-testid="custom-amount-error">
+                            {customError}
+                        </span>
+                    )}
                 </div>
             </div>
 
@@ -122,13 +139,19 @@ export const CreditPurchaseForm = ({
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p className="text-sm text-slate-600">Credits</p>
-                        <p className="text-xl font-semibold text-slate-900">
+                        <p
+                            className="text-xl font-semibold text-slate-900"
+                            data-testid="summary-credits"
+                        >
                             {selectedCredits ?? 0}
                         </p>
                     </div>
                     <div>
                         <p className="text-sm text-slate-600">Amount</p>
-                        <p className="text-xl font-semibold text-slate-900">
+                        <p
+                            className="text-xl font-semibold text-slate-900"
+                            data-testid="summary-amount"
+                        >
                             {estimatedAmount ? formatCurrency(estimatedAmount) : '—'}
                         </p>
                     </div>

@@ -15,9 +15,12 @@ export const WalletPage = () => {
 
     const {
         presets,
+        minEuro,
+        maxEuro,
         selectedPreset,
         customAmount,
         customCredits,
+        customChargeEuro,
         customError,
         selectedCredits,
         checkoutUrl,
@@ -78,9 +81,12 @@ export const WalletPage = () => {
                         cardContent={
                             <CreditPurchaseForm
                                 presets={presets}
+                                minEuro={minEuro}
+                                maxEuro={maxEuro}
                                 selectedPreset={selectedPreset}
                                 customAmount={customAmount}
                                 customCredits={customCredits}
+                                customChargeEuro={customChargeEuro}
                                 customError={customError}
                                 selectedCredits={selectedCredits}
                                 checkoutUrl={checkoutUrl}

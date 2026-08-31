@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { signIn } from '../support/auth'
 
 test.describe('Credit purchase consent', () => {
     test('requires consent before proceeding to checkout', async ({ page }) => {
+        await signIn(page)
         await page.goto('/wallet')
 
         await page.locator('[data-testid="buy-credits-button"]').click()

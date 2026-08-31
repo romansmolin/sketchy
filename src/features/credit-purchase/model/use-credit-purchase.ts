@@ -1,9 +1,16 @@
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import {
+    MAX_PURCHASE_CENTS,
+    MIN_PURCHASE_CENTS,
+    PRESET_CREDITS,
+    centsToCredits,
+    creditsToEuro,
+} from '@/shared/config/credit-pricing.config'
 import { purchaseCredits } from '../api/client/services/credit-purchase.service'
 
-const PRESET_CREDITS = [50, 100, 200] as const
-const CENTS_PER_CREDIT = 2
+const MIN_EURO = MIN_PURCHASE_CENTS / 100
+const MAX_EURO = MAX_PURCHASE_CENTS / 100
 
 type UseCreditPurchaseOptions = {
     onCheckoutReady?: () => void
@@ -29,17 +36,19 @@ export function useCreditPurchase(options: UseCreditPurchaseOptions = {}) {
 
     const customCredits = useMemo(() => {
         if (customAmountCents === null) return null
-        if (customAmountCents <= 0) return null
-        if (customAmountCents % CENTS_PER_CREDIT !== 0) return null
-        return customAmountCents / CENTS_PER_CREDIT
+        if (customAmountCents < MIN_PURCHASE_CENTS) return null
+        if (customAmountCents > MAX_PURCHASE_CENTS) return null
+        return centsToCredits(customAmountCents)
     }, [customAmountCents])
 
     const customError = useMemo(() => {
         if (!customAmount.trim()) return null
-        if (parsedCustomAmount === null) return 'Enter a valid amount'
-        if (customAmountCents === null || customAmountCents <= 0) return 'Amount must be above €0'
-        if (customAmountCents % CENTS_PER_CREDIT !== 0)
-            return 'Amount must be in €0.02 increments'
+        if (parsedCustomAmount === null || customAmountCents === null)
+            return 'Enter a valid amount'
+        if (customAmountCents < MIN_PURCHASE_CENTS)
+            return `Minimum amount is €${MIN_EURO}`
+        if (customAmountCents > MAX_PURCHASE_CENTS)
+            return `Maximum amount is €${MAX_EURO}`
         return null
     }, [customAmount, parsedCustomAmount, customAmountCents])
 
@@ -95,9 +104,12 @@ export function useCreditPurchase(options: UseCreditPurchaseOptions = {}) {
 
     return {
         presets: PRESET_CREDITS,
+        minEuro: MIN_EURO,
+        maxEuro: MAX_EURO,
         selectedPreset,
         customAmount,
         customCredits,
+        customChargeEuro: customCredits ? creditsToEuro(customCredits) : null,
         customError,
         selectedCredits,
         checkoutUrl,
