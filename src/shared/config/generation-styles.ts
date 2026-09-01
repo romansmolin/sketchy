@@ -9,6 +9,13 @@
 
 export const DEFAULT_STYLE_COST = 5
 
+/**
+ * Deterministic post-processing applied to the model output. Some looks (blocky
+ * pixel art) the image model will not reliably produce on photos of people, so
+ * we enforce them in code after generation.
+ */
+export type StylePostProcess = 'pixelate'
+
 export type GenerationStyleId =
     | 'comics'
     | 'drawing'
@@ -32,6 +39,8 @@ export type GenerationStyleDef = {
     costCredits: number
     /** Static preview served from `public/`. */
     previewUrl: string
+    /** Deterministic post-processing applied to the model output, if any. */
+    postProcess?: StylePostProcess
 }
 
 const style = (
@@ -39,6 +48,7 @@ const style = (
     label: string,
     description: string,
     prompt: string,
+    postProcess?: StylePostProcess,
 ): GenerationStyleDef => ({
     id,
     label,
@@ -46,6 +56,7 @@ const style = (
     prompt,
     costCredits: DEFAULT_STYLE_COST,
     previewUrl: `/style-previews/${id}.jpg`,
+    ...(postProcess ? { postProcess } : {}),
 })
 
 export const GENERATION_STYLES: readonly GenerationStyleDef[] = [
@@ -83,7 +94,8 @@ export const GENERATION_STYLES: readonly GenerationStyleDef[] = [
         'pixel-art',
         'Pixel art',
         '16-bit game sprite',
-'Redraw this as retro 16-bit video game pixel art — this is a low-resolution game sprite illustration, not a photograph. Rebuild the entire image out of a visible grid of large square pixel blocks (as if the whole picture were only about 64 pixels wide, then scaled up with hard, blocky, stair-step edges and no smoothing). Use a limited retro palette of roughly 32 flat colors with dithered patterns standing in for gradients. Every part of the image, including skin and clothing, must be made of chunky flat-colored pixel blocks with zero photographic texture or smooth shading.',
+        'Redraw this as retro 16-bit video game pixel art: a low-resolution game sprite illustration, not a photograph. Simplify into large flat blocks of color with a limited retro palette, hard edges, and bold readable shapes; drop fine detail, pores, and photographic texture.',
+        'pixelate',
     ),
     style(
         '3d-render',

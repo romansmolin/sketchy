@@ -11,6 +11,7 @@ import {
     DEFAULT_STYLE_COST,
     getGenerationStyle,
 } from '@/shared/config/generation-styles'
+import { applyStylePostProcess } from '@/shared/lib/ai/style-post-process'
 
 export interface ProcessGenerationInput {
     userId: string
@@ -82,8 +83,17 @@ export class ProcessGenerationUseCase {
                 mimeType,
             })
 
-            const { buffer: outputBuffer, extension: outputExtension } =
-                this.parseDataUrl(outputDataUrl)
+            const parsed = this.parseDataUrl(outputDataUrl)
+
+            let outputBuffer = parsed.buffer
+            let outputExtension = parsed.extension
+            if (styleDef.postProcess) {
+                outputBuffer = await applyStylePostProcess(
+                    styleDef.postProcess,
+                    outputBuffer,
+                )
+                outputExtension = '.png'
+            }
 
             const outputUrl = await LocalStorage.saveOutput(
                 userId,

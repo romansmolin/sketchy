@@ -89,20 +89,26 @@ async function main() {
                 ],
             },
         ])
-        let pipeline = sharp(raw).resize(PREVIEW_SIZE, PREVIEW_SIZE, { fit: 'cover' })
+        let styled = raw
 
-        // The model resists fully committing to blocky pixel art on faces even
-        // with an explicit prompt; guarantee the look deterministically here.
-        if (style.id === 'pixel-art') {
-            const mosaic = 48
-            pipeline = sharp(
-                await pipeline
-                    .resize(mosaic, mosaic, { kernel: 'nearest' })
-                    .toBuffer(),
-            ).resize(PREVIEW_SIZE, PREVIEW_SIZE, { kernel: 'nearest' })
+        // Mirror the deterministic post-processing that runs on real generations
+        // (see src/shared/lib/ai/style-post-process.ts) so the preview matches.
+        if (style.postProcess === 'pixelate') {
+            const blocks = 96
+            const small = await sharp(styled)
+                .resize(blocks, blocks, { fit: 'cover', kernel: 'nearest' })
+                .png({ palette: true, colours: 24, dither: 0 })
+                .toBuffer()
+            styled = await sharp(small)
+                .resize(PREVIEW_SIZE, PREVIEW_SIZE, { kernel: 'nearest' })
+                .png()
+                .toBuffer()
         }
 
-        const jpg = await pipeline.jpeg({ quality: 78, mozjpeg: true }).toBuffer()
+        const jpg = await sharp(styled)
+            .resize(PREVIEW_SIZE, PREVIEW_SIZE, { fit: 'cover' })
+            .jpeg({ quality: 78, mozjpeg: true })
+            .toBuffer()
         const outPath = resolve(OUT_DIR, `${style.id}.jpg`)
         await writeFile(outPath, jpg)
         console.log(`  wrote ${outPath} (${(jpg.length / 1024).toFixed(0)} KB)`)
