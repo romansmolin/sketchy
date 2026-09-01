@@ -40,12 +40,13 @@ test.describe('Chat photo editor', () => {
 
         const sessions = page.locator('[data-testid="editor-session"]')
         const before = await sessions.count()
-        test.skip(before === 0, 'needs at least one session (created by the upload test)')
+        expect(before).toBeGreaterThan(0)
 
         await sessions.first().hover()
         await sessions.first().locator('[data-testid="session-delete"]').click()
         await sessions.first().locator('[data-testid="session-delete-confirm"]').click()
 
+        await expect(page.getByText('Session deleted')).toBeVisible()
         await expect(sessions).toHaveCount(before - 1)
     })
 })
