@@ -10,6 +10,7 @@ import {
     LifeBuoy,
     Map,
     PieChart,
+    Scale,
     Send,
     Settings2,
     SquareTerminal,
@@ -75,6 +76,17 @@ const data = {
             title: 'Account',
             url: '/account',
             icon: UserCog,
+        },
+        {
+            title: 'Legal',
+            url: '/terms-of-service',
+            icon: Scale,
+            items: [
+                { title: 'Terms of Service', url: '/terms-of-service' },
+                { title: 'Privacy Policy', url: '/privacy-policy' },
+                { title: 'Cookie Policy', url: '/cookie-policy' },
+                { title: 'Return Policy', url: '/return-policy' },
+            ],
         },
     ],
     navSecondary: [

@@ -191,11 +191,18 @@ const sections: LegalSection[] = [
         id: 'contact',
         title: 'Contact',
         body: (
-            <p>
-                Questions about this policy? Contact support. See also the{' '}
-                <a href="/privacy-policy">Privacy Policy</a>, which covers everything else we hold
-                about you.
-            </p>
+            <>
+                <p>
+                    This service is operated by DIGIWEB SOLUTIONS LTD, registered in England and
+                    Wales under company number 16726411, at Suite 6038, 128 Aldersgate Street,
+                    Barbican, London, England, EC1A 4AE.
+                </p>
+                <p>
+                    Questions about this policy? Contact support. See also the{' '}
+                    <a href="/privacy-policy">Privacy Policy</a>, which covers everything else we
+                    hold about you.
+                </p>
+            </>
         ),
     },
 ]
