@@ -7,6 +7,10 @@ import type { GenerationStyle } from '../../../model/types'
 import type { IGeminiAiService } from '@/shared/lib/ai/gemini/gemini-ai.interface'
 import { AppError } from '@/shared/errors/app-error'
 import { ErrorCode } from '@/shared/errors/error-codes'
+import {
+    DEFAULT_STYLE_COST,
+    getGenerationStyle,
+} from '@/shared/config/generation-styles'
 
 export interface ProcessGenerationInput {
     userId: string
@@ -14,11 +18,6 @@ export interface ProcessGenerationInput {
     filename: string
     style: GenerationStyle
     mimeType: string
-}
-
-const STYLE_COSTS: Record<GenerationStyle, number> = {
-    comics: 5,
-    drawing: 5,
 }
 
 @injectable()
@@ -33,7 +32,14 @@ export class ProcessGenerationUseCase {
         input: ProcessGenerationInput,
     ): Promise<{ id: string; success: boolean; error?: string }> {
         const { userId, fileBuffer, filename, style, mimeType } = input
-        const cost = STYLE_COSTS[style]
+
+        const styleDef = getGenerationStyle(style)
+        if (!styleDef) {
+            throw AppError.validationError('Unknown style', [
+                { field: 'style', message: `Unsupported style: ${style}` },
+            ])
+        }
+        const cost = styleDef.costCredits ?? DEFAULT_STYLE_COST
 
         // 1. Validate image
         const validation = await ImageProcessor.validateImage(fileBuffer)
@@ -70,9 +76,8 @@ export class ProcessGenerationUseCase {
         // On any failure, mark the generation as failed (so it does not hang in
         // `processing`) and rethrow without deducting credits.
         try {
-            const prompt = this.buildPrompt(style)
             const outputDataUrl = await this.geminiAiService.generateImage({
-                prompt,
+                prompt: styleDef.prompt,
                 imageBuffer: fileBuffer,
                 mimeType,
             })
@@ -141,14 +146,6 @@ export class ProcessGenerationUseCase {
         if (ext === 'png') return '.png'
         if (ext === 'webp') return '.webp'
         return '.png' // default
-    }
-
-    private buildPrompt(style: GenerationStyle): string {
-        if (style === 'drawing') {
-            return 'Transform this image into a detailed pencil drawing with clean linework.'
-        }
-
-        return 'Transform this image into a vibrant comic book style with bold outlines.'
     }
 
     private parseDataUrl(dataUrl: string): { buffer: Buffer; extension: string } {

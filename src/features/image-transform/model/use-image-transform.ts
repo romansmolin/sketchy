@@ -6,8 +6,9 @@ import {
     getGenerations,
     type Generation,
 } from '../api/client/services/generation.service'
+import type { GenerationStyleId } from '@/shared/config/generation-styles'
 
-export type TransformStyle = 'comics' | 'drawing'
+export type TransformStyle = GenerationStyleId
 
 export type ImageTransformDropzone = Pick<
     DropzoneState,

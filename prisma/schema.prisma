@@ -76,7 +76,7 @@ model verification {
 model image_generation {
   id              String   @id @default(cuid())
   userId          String
-  style           GenerationStyle
+  style           String
   status          GenerationStatus
   inputImageUrl   String?
   outputImageUrl  String?
@@ -90,11 +90,6 @@ model image_generation {
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("image_generation")
-}
-
-enum GenerationStyle {
-  comics
-  drawing
 }
 
 enum GenerationStatus {

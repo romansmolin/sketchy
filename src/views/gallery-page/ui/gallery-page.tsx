@@ -1,4 +1,5 @@
 import type { GalleryItem } from '@/features/image-transform'
+import { getGenerationStyle } from '@/shared/config/generation-styles'
 
 type GalleryPageProps = {
     items?: GalleryItem[]
@@ -14,16 +15,12 @@ const formatDate = (value: string) => {
     return parsed.toLocaleDateString()
 }
 
-const getStyleLabel = (style: string) => {
-    if (style === 'comics') return 'Comics'
-    if (style === 'drawing') return 'Drawing'
-    return style
-}
+const getStyleLabel = (style: string) => getGenerationStyle(style)?.label ?? style
 
 export const GalleryPage = ({ items = [], isLoading = false, totalCount }: GalleryPageProps) => {
     const completedCount = totalCount ?? items.length
-    const comicsCount = items.filter((item) => item.style === 'comics').length
-    const drawingCount = items.filter((item) => item.style === 'drawing').length
+    const stylesUsed = new Set(items.map((item) => item.style)).size
+    const lastCreated = items[0]?.createdAt ? formatDate(items[0].createdAt) : '—'
 
     return (
         <div className="min-h-screen bg-background">
@@ -48,15 +45,19 @@ export const GalleryPage = ({ items = [], isLoading = false, totalCount }: Galle
                             </p>
                         </div>
                         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Comics</p>
+                            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                                Styles used
+                            </p>
                             <p className="mt-2 text-2xl font-semibold text-slate-900">
-                                {comicsCount}
+                                {stylesUsed}
                             </p>
                         </div>
                         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Drawing</p>
-                            <p className="mt-2 text-2xl font-semibold text-slate-900">
-                                {drawingCount}
+                            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                                Latest
+                            </p>
+                            <p className="mt-2 text-sm font-semibold text-slate-900">
+                                {lastCreated}
                             </p>
                         </div>
                     </div>

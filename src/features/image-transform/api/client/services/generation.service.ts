@@ -1,9 +1,10 @@
 import { apiClient } from '@/shared/api/client/axios.config'
+import type { GenerationStyleId } from '@/shared/config/generation-styles'
 
 export interface Generation {
     id: string
     userId: string
-    style: 'comics' | 'drawing'
+    style: GenerationStyleId
     status: 'processing' | 'completed' | 'failed'
     inputImageUrl: string | null
     outputImageUrl: string | null
@@ -29,7 +30,10 @@ export interface GetGalleryResponse {
 /**
  * Create a new image generation
  */
-export async function createGeneration(file: File, style: 'comics' | 'drawing'): Promise<CreateGenerationResponse> {
+export async function createGeneration(
+    file: File,
+    style: GenerationStyleId,
+): Promise<CreateGenerationResponse> {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('style', style)

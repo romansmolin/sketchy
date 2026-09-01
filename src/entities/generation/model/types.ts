@@ -2,7 +2,9 @@
  * Generation domain types
  */
 
-export type GenerationStyle = 'comics' | 'drawing'
+import type { GenerationStyleId } from '@/shared/config/generation-styles'
+
+export type GenerationStyle = GenerationStyleId
 export type GenerationStatus = 'processing' | 'completed' | 'failed'
 
 export interface Generation {

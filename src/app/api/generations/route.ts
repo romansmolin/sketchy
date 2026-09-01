@@ -4,6 +4,10 @@ import { container } from '@/shared/lib/di/container.server'
 import { ProcessGenerationUseCase } from '@/entities/generation/api/server/use-cases/process-generation.usecase'
 import { GetGenerationsUseCase } from '@/entities/generation/api/server/use-cases/get-generations.usecase'
 import { AppError } from '@/shared/errors/app-error'
+import {
+    isGenerationStyleId,
+    type GenerationStyleId,
+} from '@/shared/config/generation-styles'
 
 export async function POST(request: NextRequest) {
     try {
@@ -18,7 +22,7 @@ export async function POST(request: NextRequest) {
 
         if (!file) return NextResponse.json({ error: 'File is required' }, { status: 400 })
 
-        if (!style || !['comics', 'drawing'].includes(style))
+        if (!style || !isGenerationStyleId(style))
             return NextResponse.json({ error: 'Invalid style' }, { status: 400 })
 
         const MAX_SIZE = 5 * 1024 * 1024 // 5MB
@@ -35,7 +39,7 @@ export async function POST(request: NextRequest) {
             userId: session.user.id,
             fileBuffer,
             filename: file.name,
-            style: style as 'comics' | 'drawing',
+            style: style as GenerationStyleId,
             mimeType: file.type || 'image/png',
         })
 
