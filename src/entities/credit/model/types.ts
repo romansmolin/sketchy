@@ -33,4 +33,5 @@ export interface CreateTransactionInput {
     reason?: string
     generationId?: string
     paymentTokenId?: string
+    editVersionId?: string
 }

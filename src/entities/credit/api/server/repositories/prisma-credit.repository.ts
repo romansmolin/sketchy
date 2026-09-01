@@ -48,6 +48,7 @@ export class PrismaCreditRepository implements ICreditRepository {
                 reason: input.reason || null,
                 generationId: input.generationId || null,
                 paymentTokenId: input.paymentTokenId || null,
+                editVersionId: input.editVersionId || null,
                 createdAt: new Date(),
             },
         })
