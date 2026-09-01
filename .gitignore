@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# style preview generator cache (scripts/generate-style-previews.mts)
+public/style-previews/.base-cache.png

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Button } from '@/shared/ui/button'
-import { Upload, Sparkles, Image as ImageIcon, Loader2 } from 'lucide-react'
+import { Upload, Sparkles, Loader2 } from 'lucide-react'
+import { GENERATION_STYLES } from '@/shared/config/generation-styles'
 import type { ImageTransformDropzone, TransformStyle } from '../model/use-image-transform'
 
 type ImageTransformControlsProps = {
@@ -75,42 +76,39 @@ export function ImageTransformControls({
 
             <div>
                 <h3 className="text-lg font-semibold mb-4">Choose Style</h3>
-                <div className="grid grid-cols-2 gap-4">
-                    <button
-                        onClick={() => onStyleSelect('comics')}
-                        className={`
-                            p-6 rounded-lg border-2 transition-all
-                            ${
-                                selectedStyle === 'comics'
-                                    ? 'border-primary bg-primary/10'
-                                    : 'border-muted-foreground/25 hover:border-primary/50'
-                            }
-                        `}
-                    >
-                        <Sparkles className="w-8 h-8 mb-2 mx-auto" />
-                        <h4 className="font-semibold">Comics</h4>
-                        <p className="text-xs text-muted-foreground mt-1">
-                            Bold colors & outlines
-                        </p>
-                    </button>
-
-                    <button
-                        onClick={() => onStyleSelect('drawing')}
-                        className={`
-                            p-6 rounded-lg border-2 transition-all
-                            ${
-                                selectedStyle === 'drawing'
-                                    ? 'border-primary bg-primary/10'
-                                    : 'border-muted-foreground/25 hover:border-primary/50'
-                            }
-                        `}
-                    >
-                        <ImageIcon className="w-8 h-8 mb-2 mx-auto" />
-                        <h4 className="font-semibold">Drawing</h4>
-                        <p className="text-xs text-muted-foreground mt-1">
-                            Pencil sketch effect
-                        </p>
-                    </button>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {GENERATION_STYLES.map((style) => {
+                        const isActive = selectedStyle === style.id
+                        return (
+                            <button
+                                key={style.id}
+                                type="button"
+                                onClick={() => onStyleSelect(style.id)}
+                                aria-pressed={isActive}
+                                data-testid={`style-option-${style.id}`}
+                                className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
+                                    isActive
+                                        ? 'border-primary ring-2 ring-primary/30'
+                                        : 'border-muted-foreground/20 hover:border-primary/50'
+                                }`}
+                            >
+                                <div className="aspect-square w-full overflow-hidden bg-muted">
+                                    <img
+                                        src={style.previewUrl}
+                                        alt={`${style.label} style preview`}
+                                        loading="lazy"
+                                        className="h-full w-full object-cover"
+                                    />
+                                </div>
+                                <div className="p-2">
+                                    <h4 className="text-sm font-semibold">{style.label}</h4>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        {style.description}
+                                    </p>
+                                </div>
+                            </button>
+                        )
+                    })}
                 </div>
             </div>
 
