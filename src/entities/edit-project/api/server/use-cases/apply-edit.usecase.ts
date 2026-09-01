@@ -47,6 +47,7 @@ export class ApplyEditUseCase {
             costCredits: EDIT_COST_CREDITS,
         })
 
+        let completed: EditVersion
         try {
             const source = await fetch(base.imageUrl as string)
             if (!source.ok) {
@@ -69,25 +70,11 @@ export class ApplyEditUseCase {
                 extensionForMime(result.mimeType),
             )
 
-            const completed = await this.repo.updateVersion(version.id, {
+            completed = await this.repo.updateVersion(version.id, {
                 status: 'completed',
                 imageUrl,
             })
             await this.repo.touchProject(projectId)
-
-            // Deduct only after success; failure charges nothing.
-            const newBalance = credits.balance - EDIT_COST_CREDITS
-            await this.creditRepo.updateBalance(userId, newBalance)
-            await this.creditRepo.createTransaction({
-                userId,
-                type: 'spend',
-                amount: -EDIT_COST_CREDITS,
-                status: 'SUCCESSFUL',
-                reason: `Photo edit: ${input.prompt.slice(0, 120)}`,
-                editVersionId: version.id,
-            })
-
-            return completed
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Image edit failed'
             console.error('[ApplyEditUseCase] edit failed', {
@@ -102,6 +89,30 @@ export class ApplyEditUseCase {
             })
             throw error
         }
+
+        // Deduct only after a delivered edit. A bookkeeping failure here must not
+        // rewind the version — the user already has the image.
+        try {
+            const newBalance = credits.balance - EDIT_COST_CREDITS
+            await this.creditRepo.updateBalance(userId, newBalance)
+            await this.creditRepo.createTransaction({
+                userId,
+                type: 'spend',
+                amount: -EDIT_COST_CREDITS,
+                status: 'SUCCESSFUL',
+                reason: `Photo edit: ${input.prompt.slice(0, 120)}`,
+                editVersionId: version.id,
+            })
+        } catch (error) {
+            console.error('[ApplyEditUseCase] credit bookkeeping failed after a successful edit', {
+                projectId,
+                versionId: version.id,
+                userId,
+                error: error instanceof Error ? error.message : error,
+            })
+        }
+
+        return completed
     }
 
     private async resolveBaseVersion(projectId: string, baseVersionId?: string) {
