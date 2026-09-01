@@ -64,3 +64,17 @@ export async function getGallery(limit = 24, offset = 0): Promise<GetGalleryResp
     )
     return response.data
 }
+
+/**
+ * Permanently delete a generation (its files and record).
+ */
+export async function deleteGeneration(id: string): Promise<void> {
+    await apiClient.delete(`/api/generations/${id}`)
+}
+
+/**
+ * Same-origin URL that streams the output image as a file download.
+ */
+export function downloadHref(id: string): string {
+    return `/api/generations/${id}/download`
+}

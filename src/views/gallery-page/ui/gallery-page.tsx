@@ -1,10 +1,11 @@
 import type { GalleryItem } from '@/features/image-transform'
-import { getGenerationStyle } from '@/shared/config/generation-styles'
+import { GalleryCard } from './gallery-card'
 
 type GalleryPageProps = {
     items?: GalleryItem[]
     isLoading?: boolean
     totalCount?: number
+    onDelete?: (id: string) => void | Promise<void>
 }
 
 const SKELETON_ITEMS = Array.from({ length: 9 }, (_, index) => index)
@@ -15,9 +16,12 @@ const formatDate = (value: string) => {
     return parsed.toLocaleDateString()
 }
 
-const getStyleLabel = (style: string) => getGenerationStyle(style)?.label ?? style
-
-export const GalleryPage = ({ items = [], isLoading = false, totalCount }: GalleryPageProps) => {
+export const GalleryPage = ({
+    items = [],
+    isLoading = false,
+    totalCount,
+    onDelete,
+}: GalleryPageProps) => {
     const completedCount = totalCount ?? items.length
     const stylesUsed = new Set(items.map((item) => item.style)).size
     const lastCreated = items[0]?.createdAt ? formatDate(items[0].createdAt) : '—'
@@ -95,45 +99,12 @@ export const GalleryPage = ({ items = [], isLoading = false, totalCount }: Galle
                     {!isLoading && items.length > 0 && (
                         <div className="columns-1 gap-6 sm:columns-2 xl:columns-3">
                             {items.map((item, index) => (
-                                <div
+                                <GalleryCard
                                     key={item.id}
-                                    className="mb-6 break-inside-avoid rounded-3xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                                >
-                                    <div className="group relative overflow-hidden rounded-2xl">
-                                        <img
-                                            src={item.imageUrl}
-                                            alt={item.title ?? `Generation ${index + 1}`}
-                                            className={`h-auto w-full object-cover transition duration-500 group-hover:scale-[1.02] ${
-                                                index % 3 === 0
-                                                    ? 'aspect-[4/5]'
-                                                    : index % 3 === 1
-                                                    ? 'aspect-[3/4]'
-                                                    : 'aspect-[4/3]'
-                                            }`}
-                                        />
-                                        <div className="absolute left-4 top-4 z-20 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm">
-                                            {getStyleLabel(item.style)}
-                                        </div>
-                                        {item.credits !== undefined && (
-                                            <div className="absolute right-4 top-4 z-20 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white shadow-sm">
-                                                {item.credits} credits
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="mt-4 space-y-2 px-1">
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-sm font-semibold text-slate-900">
-                                                {item.title ?? 'Untitled generation'}
-                                            </p>
-                                            <span className="text-xs text-slate-500">
-                                                {formatDate(item.createdAt)}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs text-slate-500">
-                                            Ready to view and download.
-                                        </p>
-                                    </div>
-                                </div>
+                                    item={item}
+                                    index={index}
+                                    onDelete={onDelete ?? (() => {})}
+                                />
                             ))}
                         </div>
                     )}

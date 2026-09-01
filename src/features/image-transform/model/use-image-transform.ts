@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useDropzone, type DropzoneState, type FileRejection } from 'react-dropzone'
 import { toast } from 'sonner'
+import { normalizeError } from '@/shared/api/client/error-normalizer'
 import {
     createGeneration,
+    deleteGeneration as deleteGenerationRequest,
+    downloadHref,
     getGenerations,
     type Generation,
 } from '../api/client/services/generation.service'
 import type { GenerationStyleId } from '@/shared/config/generation-styles'
+
+const triggerDownload = (id: string) => {
+    const link = document.createElement('a')
+    link.href = downloadHref(id)
+    link.rel = 'noopener'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+}
 
 export type TransformStyle = GenerationStyleId
 
@@ -117,15 +129,25 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
     }, [file, selectedStyle, loadRecentGenerations, onAfterTransform])
 
     const handleDownload = useCallback(() => {
-        if (!completedGeneration?.outputImageUrl) return
+        if (!completedGeneration) return
+        triggerDownload(completedGeneration.id)
+    }, [completedGeneration])
 
-        const link = document.createElement('a')
-        link.href = completedGeneration.outputImageUrl
-        link.download = `${selectedStyle ?? 'image'}-output.png`
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-    }, [completedGeneration, selectedStyle])
+    const deleteGeneration = useCallback(
+        async (id: string) => {
+            try {
+                await deleteGenerationRequest(id)
+                setRecentGenerations((current) => current.filter((g) => g.id !== id))
+                setCompletedGeneration((current) =>
+                    current?.id === id ? null : current,
+                )
+                toast.success('Image deleted')
+            } catch (error) {
+                toast.error(normalizeError(error).message || 'Failed to delete image')
+            }
+        },
+        [],
+    )
 
     const dropzoneAdapter: ImageTransformDropzone = {
         getRootProps: dropzone.getRootProps,
@@ -143,6 +165,8 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
         recentGenerations,
         handleTransform,
         handleDownload,
+        deleteGeneration,
+        downloadGeneration: triggerDownload,
         dropzone: dropzoneAdapter,
     }
 }

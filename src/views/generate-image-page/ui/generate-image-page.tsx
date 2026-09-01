@@ -23,6 +23,8 @@ export const GenerateImagePage = () => {
         recentGenerations,
         handleTransform,
         handleDownload,
+        deleteGeneration,
+        downloadGeneration,
     } = useImageTransform({
         recentLimit: RECENT_GENERATIONS_LIMIT,
         onAfterTransform: refreshBalance,
@@ -53,6 +55,8 @@ export const GenerateImagePage = () => {
                         completedGeneration={completedGeneration}
                         recentGenerations={recentGenerations}
                         onDownload={handleDownload}
+                        onDownloadGeneration={downloadGeneration}
+                        onDeleteGeneration={deleteGeneration}
                     />
                 </div>
             </div>

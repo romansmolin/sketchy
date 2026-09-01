@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getGallery, type Generation } from '../api/client/services/generation.service'
+import { toast } from 'sonner'
+import { normalizeError } from '@/shared/api/client/error-normalizer'
+import {
+    deleteGeneration,
+    getGallery,
+    type Generation,
+} from '../api/client/services/generation.service'
 
 type UseGalleryOptions = {
     limit?: number
@@ -54,10 +60,26 @@ export function useGallery(options: UseGalleryOptions = {}) {
         void loadGallery()
     }, [loadGallery])
 
+    const remove = useCallback(async (id: string) => {
+        let snapshot: GalleryItem[] = []
+        setItems((current) => {
+            snapshot = current
+            return current.filter((item) => item.id !== id)
+        })
+        try {
+            await deleteGeneration(id)
+            toast.success('Image deleted')
+        } catch (err) {
+            setItems(snapshot)
+            toast.error(normalizeError(err).message || 'Failed to delete image')
+        }
+    }, [])
+
     return {
         items,
         isLoading,
         error,
         refresh: loadGallery,
+        remove,
     }
 }

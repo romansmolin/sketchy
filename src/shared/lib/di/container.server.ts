@@ -11,6 +11,8 @@ import { IGenerationRepository } from '@/entities/generation/api/server/interfac
 import { PrismaGenerationRepository } from '@/entities/generation/api/server/repositories/prisma-generation.repository'
 import { ProcessGenerationUseCase } from '@/entities/generation/api/server/use-cases/process-generation.usecase'
 import { GetGenerationsUseCase } from '@/entities/generation/api/server/use-cases/get-generations.usecase'
+import { GetGenerationUseCase } from '@/entities/generation/api/server/use-cases/get-generation.usecase'
+import { DeleteGenerationUseCase } from '@/entities/generation/api/server/use-cases/delete-generation.usecase'
 import { GetGalleryUseCase } from '@/entities/generation/api/server/use-cases/get-gallery.usecase'
 import { ICreditRepository } from '@/entities/credit/api/server/interfaces/credit-repository.interface'
 import { PrismaCreditRepository } from '@/entities/credit/api/server/repositories/prisma-credit.repository'
@@ -53,6 +55,8 @@ export function initializeContainer(): void {
     container.bind<IGeminiAiService>('IGeminiAiService').to(GaminiAiServie)
     container.bind(ProcessGenerationUseCase).toSelf()
     container.bind(GetGenerationsUseCase).toSelf()
+    container.bind(GetGenerationUseCase).toSelf()
+    container.bind(DeleteGenerationUseCase).toSelf()
     container.bind(GetGalleryUseCase).toSelf()
 
     // Credit entity bindings
