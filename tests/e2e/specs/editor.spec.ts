@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+import path from 'node:path'
+import { signIn } from '../support/auth'
+
+const fixture = path.resolve(process.cwd(), 'tests/e2e/fixtures/editor-upload.png')
+
+test.describe('Chat photo editor', () => {
+    test.describe.configure({ mode: 'serial' })
+
+    test('redirects to auth when signed out', async ({ page }) => {
+        await page.goto('/editor')
+        await expect(page).toHaveURL(/\/auth/)
+    })
+
+    test('upload opens the workspace and lists the session', async ({ page }) => {
+        await signIn(page)
+        await page.goto('/editor')
+
+        await expect(page.locator('[data-testid="editor-upload-dropzone"]')).toBeVisible()
+
+        await page
+            .locator('[data-testid="editor-upload-dropzone"] input[type="file"]')
+            .setInputFiles(fixture)
+
+        await page.waitForURL(/\/editor\/[\w-]+/)
+
+        await expect(page.locator('[data-testid="editor-workspace"]')).toBeVisible()
+        await expect(page.locator('[data-testid="editor-filmstrip"]')).toContainText('Original')
+        await expect(page.locator('[data-testid="chat-send"]')).toContainText('10 credits')
+        await expect(page.locator('[data-testid="editor-session"]').first()).toBeVisible()
+    })
+
+    test('session can be deleted from the sidebar with confirmation', async ({ page }) => {
+        await signIn(page)
+        await page.goto('/editor')
+
+        const sidebar = page.locator('[data-testid="editor-sidebar"]')
+        await expect(sidebar).toBeVisible()
+        await expect(sidebar).not.toContainText('Loading...')
+
+        const sessions = page.locator('[data-testid="editor-session"]')
+        const before = await sessions.count()
+        test.skip(before === 0, 'needs at least one session (created by the upload test)')
+
+        await sessions.first().hover()
+        await sessions.first().locator('[data-testid="session-delete"]').click()
+        await sessions.first().locator('[data-testid="session-delete-confirm"]').click()
+
+        await expect(sessions).toHaveCount(before - 1)
+    })
+})
