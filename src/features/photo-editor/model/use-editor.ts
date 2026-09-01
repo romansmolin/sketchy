@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { normalizeError } from '@/shared/api/client/error-normalizer'
 import {
@@ -23,9 +23,13 @@ export function useEditor(projectId: string, options: UseEditorOptions = {}) {
     const [insufficientOpen, setInsufficientOpen] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
+    const optionsRef = useRef(options)
+    optionsRef.current = options
+
     const load = useCallback(async () => {
         try {
             const { project: p, versions: v } = await getProject(projectId)
+            setError(null)
             setProject(p)
             setVersions(v)
             setActiveVersionId((current) => {
@@ -88,7 +92,7 @@ export function useEditor(projectId: string, options: UseEditorOptions = {}) {
                 const { version } = await applyEdit(projectId, trimmed, activeVersionId)
                 setVersions((current) => [...current, version])
                 setActiveVersionId(version.id)
-                await options.onAfterEdit?.()
+                await optionsRef.current.onAfterEdit?.()
             } catch (err) {
                 const message = normalizeError(err).message || 'Edit failed'
                 if (message === 'Insufficient credits') {
@@ -102,7 +106,7 @@ export function useEditor(projectId: string, options: UseEditorOptions = {}) {
                 setIsEditing(false)
             }
         },
-        [projectId, activeVersionId, isEditing, load, options],
+        [projectId, activeVersionId, isEditing, load],
     )
 
     const download = useCallback(() => {
