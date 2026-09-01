@@ -1,0 +1,127 @@
+import { inject, injectable } from 'inversify'
+import type { IEditProjectRepository } from '../interfaces/edit-project-repository.interface'
+import type { IImageEditProvider } from '../interfaces/image-edit-provider.interface'
+import type { ICreditRepository } from '@/entities/credit/api/server/interfaces/credit-repository.interface'
+import type { EditVersion } from '../../../model/types'
+import { LocalStorage } from '@/shared/lib/storage/local-storage'
+import { AppError } from '@/shared/errors/app-error'
+import { ErrorCode } from '@/shared/errors/error-codes'
+import { EDIT_COST_CREDITS } from '@/shared/config/edit-pricing.config'
+
+export interface ApplyEditInput {
+    prompt: string
+    baseVersionId?: string
+}
+
+const extensionForMime = (mimeType: string): string => {
+    if (mimeType.includes('jpeg') || mimeType.includes('jpg')) return '.jpeg'
+    return '.png'
+}
+
+@injectable()
+export class ApplyEditUseCase {
+    constructor(
+        @inject('IEditProjectRepository') private repo: IEditProjectRepository,
+        @inject('ICreditRepository') private creditRepo: ICreditRepository,
+        @inject('IImageEditProvider') private provider: IImageEditProvider,
+    ) {}
+
+    async execute(userId: string, projectId: string, input: ApplyEditInput): Promise<EditVersion> {
+        const project = await this.repo.findProjectById(projectId)
+        if (!project || project.userId !== userId) {
+            throw AppError.notFoundError('Project not found')
+        }
+
+        const base = await this.resolveBaseVersion(projectId, input.baseVersionId)
+
+        const credits = await this.creditRepo.getOrCreateBalance(userId)
+        if (credits.balance < EDIT_COST_CREDITS) {
+            throw new AppError('Insufficient credits', ErrorCode.INVALID_INPUT, 400)
+        }
+
+        const version = await this.repo.createVersion({
+            projectId,
+            parentVersionId: base.id,
+            prompt: input.prompt,
+            status: 'processing',
+            costCredits: EDIT_COST_CREDITS,
+        })
+
+        try {
+            const source = await fetch(base.imageUrl as string)
+            if (!source.ok) {
+                throw new Error(`Failed to fetch the base image (${source.status})`)
+            }
+            const imageBuffer = Buffer.from(await source.arrayBuffer())
+            const mimeType = source.headers.get('content-type') ?? 'image/png'
+
+            const result = await this.provider.editImage({
+                imageBuffer,
+                mimeType,
+                prompt: input.prompt,
+            })
+
+            const imageUrl = await LocalStorage.saveProjectImage(
+                userId,
+                projectId,
+                version.id,
+                result.buffer,
+                extensionForMime(result.mimeType),
+            )
+
+            const completed = await this.repo.updateVersion(version.id, {
+                status: 'completed',
+                imageUrl,
+            })
+            await this.repo.touchProject(projectId)
+
+            // Deduct only after success; failure charges nothing.
+            const newBalance = credits.balance - EDIT_COST_CREDITS
+            await this.creditRepo.updateBalance(userId, newBalance)
+            await this.creditRepo.createTransaction({
+                userId,
+                type: 'spend',
+                amount: -EDIT_COST_CREDITS,
+                status: 'SUCCESSFUL',
+                reason: `Photo edit: ${input.prompt.slice(0, 120)}`,
+                editVersionId: version.id,
+            })
+
+            return completed
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Image edit failed'
+            console.error('[ApplyEditUseCase] edit failed', {
+                projectId,
+                versionId: version.id,
+                userId,
+                message,
+            })
+            await this.repo.updateVersion(version.id, {
+                status: 'failed',
+                errorMessage: message,
+            })
+            throw error
+        }
+    }
+
+    private async resolveBaseVersion(projectId: string, baseVersionId?: string) {
+        if (baseVersionId) {
+            const base = await this.repo.findVersionById(baseVersionId)
+            if (!base || base.projectId !== projectId || base.status !== 'completed' || !base.imageUrl) {
+                throw AppError.validationError('Base version is not usable', [
+                    { field: 'baseVersionId', message: 'Version not found or not completed' },
+                ])
+            }
+            return base
+        }
+
+        const versions = await this.repo.findVersionsByProjectId(projectId)
+        const latestCompleted = [...versions]
+            .reverse()
+            .find((v) => v.status === 'completed' && v.imageUrl)
+        if (!latestCompleted) {
+            throw AppError.validationError('Project has no completed version to edit')
+        }
+        return latestCompleted
+    }
+}

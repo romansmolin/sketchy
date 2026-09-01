@@ -14,6 +14,15 @@ import { GetGenerationsUseCase } from '@/entities/generation/api/server/use-case
 import { GetGenerationUseCase } from '@/entities/generation/api/server/use-cases/get-generation.usecase'
 import { DeleteGenerationUseCase } from '@/entities/generation/api/server/use-cases/delete-generation.usecase'
 import { GetGalleryUseCase } from '@/entities/generation/api/server/use-cases/get-gallery.usecase'
+import { IEditProjectRepository } from '@/entities/edit-project/api/server/interfaces/edit-project-repository.interface'
+import { PrismaEditProjectRepository } from '@/entities/edit-project/api/server/repositories/prisma-edit-project.repository'
+import { IImageEditProvider } from '@/entities/edit-project/api/server/interfaces/image-edit-provider.interface'
+import { GeminiImageEditProvider } from '@/entities/edit-project/api/server/adapters/gemini-image-edit.provider'
+import { CreateProjectUseCase } from '@/entities/edit-project/api/server/use-cases/create-project.usecase'
+import { GetProjectsUseCase } from '@/entities/edit-project/api/server/use-cases/get-projects.usecase'
+import { GetProjectUseCase } from '@/entities/edit-project/api/server/use-cases/get-project.usecase'
+import { ApplyEditUseCase } from '@/entities/edit-project/api/server/use-cases/apply-edit.usecase'
+import { DeleteProjectUseCase } from '@/entities/edit-project/api/server/use-cases/delete-project.usecase'
 import { ICreditRepository } from '@/entities/credit/api/server/interfaces/credit-repository.interface'
 import { PrismaCreditRepository } from '@/entities/credit/api/server/repositories/prisma-credit.repository'
 import { GetBalanceUseCase } from '@/entities/credit/api/server/use-cases/get-balance.usecase'
@@ -58,6 +67,15 @@ export function initializeContainer(): void {
     container.bind(GetGenerationUseCase).toSelf()
     container.bind(DeleteGenerationUseCase).toSelf()
     container.bind(GetGalleryUseCase).toSelf()
+
+    // Edit project (chat photo editor) bindings
+    container.bind<IEditProjectRepository>('IEditProjectRepository').to(PrismaEditProjectRepository)
+    container.bind<IImageEditProvider>('IImageEditProvider').to(GeminiImageEditProvider)
+    container.bind(CreateProjectUseCase).toSelf()
+    container.bind(GetProjectsUseCase).toSelf()
+    container.bind(GetProjectUseCase).toSelf()
+    container.bind(ApplyEditUseCase).toSelf()
+    container.bind(DeleteProjectUseCase).toSelf()
 
     // Credit entity bindings
     container.bind<ICreditRepository>('ICreditRepository').to(PrismaCreditRepository)
