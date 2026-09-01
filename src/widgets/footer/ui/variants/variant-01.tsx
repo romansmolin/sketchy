@@ -59,6 +59,7 @@ export const FooterVariant01 = ({
                 { text: 'Terms Of Service', url: '/terms-of-service' },
                 { text: 'Privacy Policy', url: '/privacy-policy' },
                 { text: 'Return Policy', url: '/return-policy' },
+                { text: 'Cookie Policy', url: '/cookie-policy' },
             ],
         },
     ],
