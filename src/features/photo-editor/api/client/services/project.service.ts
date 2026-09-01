@@ -20,6 +20,7 @@ export interface VersionDto {
     status: EditVersionStatus
     imageUrl: string | null
     errorMessage: string | null
+    assistantNote: string | null
     costCredits: number
     createdAt: string
 }

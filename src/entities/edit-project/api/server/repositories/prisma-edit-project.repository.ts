@@ -26,6 +26,7 @@ type VersionRow = {
     status: string
     imageUrl: string | null
     errorMessage: string | null
+    assistantNote: string | null
     costCredits: number
     createdAt: Date
 }
@@ -91,6 +92,7 @@ export class PrismaEditProjectRepository implements IEditProjectRepository {
                 status: input.status,
                 imageUrl: input.imageUrl ?? null,
                 errorMessage: null,
+                assistantNote: null,
                 costCredits: input.costCredits ?? 0,
                 createdAt: new Date(),
             },
@@ -138,6 +140,7 @@ export class PrismaEditProjectRepository implements IEditProjectRepository {
             status: row.status as EditVersionStatus,
             imageUrl: row.imageUrl,
             errorMessage: row.errorMessage,
+            assistantNote: row.assistantNote,
             costCredits: row.costCredits,
             createdAt: row.createdAt,
         }

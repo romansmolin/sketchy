@@ -80,6 +80,55 @@ test.describe('Chat photo editor', () => {
         await page.request.delete(`/api/projects/${projectId}`)
     })
 
+    test('a text-only model reply renders as a neutral assistant note, not an error', async ({
+        page,
+    }) => {
+        await signIn(page)
+        await page.goto('/editor')
+
+        await page
+            .locator('[data-testid="editor-upload-dropzone"] input[type="file"]')
+            .setInputFiles(fixture)
+        await page.waitForURL(/\/editor\/[\w-]+/)
+        await expect(page.locator('[data-testid="editor-workspace"]')).toBeVisible()
+
+        const projectId = page.url().split('/editor/')[1]
+
+        await page.route('**/api/projects/*/edits', (route) =>
+            route.fulfill({
+                status: 201,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    version: {
+                        id: 'ver-text-reply',
+                        projectId,
+                        parentVersionId: 'ver-parent',
+                        prompt: 'remove the person on the left',
+                        status: 'failed',
+                        imageUrl: null,
+                        errorMessage: null,
+                        assistantNote: 'Which person do you mean?',
+                        costCredits: 10,
+                        createdAt: new Date().toISOString(),
+                    },
+                }),
+            }),
+        )
+
+        await page.locator('[data-testid="chat-input"]').fill('remove the person on the left')
+        await page.locator('[data-testid="chat-send"]').click()
+
+        const note = page.locator('[data-testid="chat-assistant-note"]')
+        await expect(note).toBeVisible()
+        await expect(note).toContainText('Which person do you mean?')
+        await expect(note).toContainText('no credits were charged')
+        await expect(page.locator('[data-testid="chat-retry"]')).toHaveCount(0)
+        await expect(page.locator('.bg-rose-950\\/60')).toHaveCount(0)
+
+        await page.unroute('**/api/projects/*/edits')
+        await page.request.delete(`/api/projects/${projectId}`)
+    })
+
     test('a foreign or missing project is not distinguishable (404)', async ({ page }) => {
         await signIn(page)
 

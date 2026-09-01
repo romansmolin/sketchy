@@ -50,12 +50,17 @@ export interface GeminiImageRequest {
     imageBuffer: Buffer
     mimeType: string
     logPrefix: string
+    /**
+     * When true, a response that carries only text (e.g. the model asking a
+     * clarifying question instead of editing the photo) is returned as
+     * `{ kind: 'text' }` rather than retried and thrown.
+     */
+    allowTextResponse?: boolean
 }
 
-export interface GeminiImageOutput {
-    buffer: Buffer
-    mimeType: string
-}
+export type GeminiImageOutput =
+    | { kind: 'image'; buffer: Buffer; mimeType: string }
+    | { kind: 'text'; text: string }
 
 /**
  * Sends image+prompt to a Gemini image model and returns the generated image,
@@ -63,7 +68,7 @@ export interface GeminiImageOutput {
  * blocks. Shared by the style-transform service and the chat-edit provider.
  */
 export async function generateImageContent(req: GeminiImageRequest): Promise<GeminiImageOutput> {
-    const { client, model, prompt, imageBuffer, mimeType, logPrefix } = req
+    const { client, model, prompt, imageBuffer, mimeType, logPrefix, allowTextResponse } = req
     const base64Image = imageBuffer.toString('base64')
     let lastFinishReason = 'UNKNOWN'
 
@@ -112,7 +117,7 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
                 outputMimeType: outMime,
                 outputBytes: Math.floor((base64.length * 3) / 4),
             })
-            return { buffer: Buffer.from(base64, 'base64'), mimeType: outMime }
+            return { kind: 'image', buffer: Buffer.from(base64, 'base64'), mimeType: outMime }
         }
 
         lastFinishReason = candidate?.finishReason ?? 'UNKNOWN'
@@ -127,6 +132,21 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
             throw new Error(
                 `Image was rejected by the AI content filters (${lastFinishReason}). Try a different photo.`,
             )
+        }
+
+        if (allowTextResponse) {
+            const text = parts
+                .map((p: Part) => p?.text)
+                .filter(Boolean)
+                .join('\n')
+                .trim()
+            if (text) {
+                console.info(`${logPrefix} text response (no image)`, {
+                    attempt,
+                    finishReason: lastFinishReason,
+                })
+                return { kind: 'text', text }
+            }
         }
 
         if (attempt < MAX_ATTEMPTS) {

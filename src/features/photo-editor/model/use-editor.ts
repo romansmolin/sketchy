@@ -91,7 +91,9 @@ export function useEditor(projectId: string, options: UseEditorOptions = {}) {
             try {
                 const { version } = await applyEdit(projectId, trimmed, activeVersionId)
                 setVersions((current) => [...current, version])
-                setActiveVersionId(version.id)
+                // A text-only reply (clarifying question) comes back as a failed
+                // version with no image — keep the canvas on the current image.
+                if (version.status === 'completed') setActiveVersionId(version.id)
             } catch (err) {
                 if (apiErrorStatus(err) === 400 && apiErrorMessage(err) === 'Insufficient credits') {
                     setInsufficientOpen(true)

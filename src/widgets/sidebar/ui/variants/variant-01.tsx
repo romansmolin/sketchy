@@ -15,6 +15,7 @@ import {
     SquareTerminal,
     UserCog,
     Wallet,
+    Wand2,
 } from 'lucide-react'
 import {
     SidebarHeader,
@@ -35,6 +36,11 @@ const data = {
         avatar: '/avatars/shadcn.jpg',
     },
     navMain: [
+        {
+            title: 'Photo editor',
+            url: '/editor',
+            icon: Wand2,
+        },
         {
             title: 'Transform Images',
             url: '/generate-image',

@@ -28,6 +28,7 @@ export class GeminiImageEditProvider implements IImageEditProvider {
             imageBuffer: input.imageBuffer,
             mimeType: input.mimeType,
             logPrefix: LOG_PREFIX,
+            allowTextResponse: true,
         })
     }
 }

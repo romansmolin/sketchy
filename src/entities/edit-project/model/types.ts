@@ -22,6 +22,7 @@ export interface EditVersion {
     status: EditVersionStatus
     imageUrl: string | null
     errorMessage: string | null
+    assistantNote: string | null
     costCredits: number
     createdAt: Date
 }
@@ -44,4 +45,5 @@ export interface UpdateEditVersionInput {
     status?: EditVersionStatus
     imageUrl?: string
     errorMessage?: string
+    assistantNote?: string
 }

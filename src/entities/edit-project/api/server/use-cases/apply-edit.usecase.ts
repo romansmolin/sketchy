@@ -62,6 +62,22 @@ export class ApplyEditUseCase {
                 prompt: input.prompt,
             })
 
+            if (result.kind === 'text') {
+                // The model answered with text (e.g. a clarifying question)
+                // instead of an image. This is normal product behavior, not a
+                // fault: no image was produced, so nothing is charged. The chat
+                // renders this as a plain assistant turn, not an error.
+                console.info('[ApplyEditUseCase] model answered with text, no image produced', {
+                    projectId,
+                    versionId: version.id,
+                    userId,
+                })
+                return this.repo.updateVersion(version.id, {
+                    status: 'failed',
+                    assistantNote: result.text,
+                })
+            }
+
             const imageUrl = await LocalStorage.saveProjectImage(
                 userId,
                 projectId,

@@ -83,7 +83,18 @@ export function EditorChat({
                                 )}
                             </div>
                         )}
-                        {version.status === 'failed' && (
+                        {version.status === 'failed' && version.assistantNote && (
+                            <div
+                                className="mr-8 space-y-1 rounded-2xl rounded-bl-sm bg-neutral-900 px-3 py-2 text-sm text-neutral-300"
+                                data-testid="chat-assistant-note"
+                            >
+                                <p>{version.assistantNote}</p>
+                                <p className="text-xs text-neutral-500">
+                                    No edit was applied and no credits were charged.
+                                </p>
+                            </div>
+                        )}
+                        {version.status === 'failed' && !version.assistantNote && (
                             <div className="mr-8 rounded-2xl rounded-bl-sm bg-rose-950/60 px-3 py-2 text-sm text-rose-300">
                                 <p>Edit failed: {version.errorMessage ?? 'unknown error'}</p>
                                 <p className="mt-1 text-xs text-rose-400/80">
