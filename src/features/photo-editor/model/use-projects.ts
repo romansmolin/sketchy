@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { normalizeError } from '@/shared/api/client/error-normalizer'
+import { apiErrorMessage } from '@/shared/api/client/api-error-message'
 import {
     deleteProject,
     getProjects,
@@ -37,7 +37,7 @@ export function useProjects() {
             toast.success('Session deleted')
         } catch (error) {
             setProjects(snapshot)
-            toast.error(normalizeError(error).message || 'Failed to delete session')
+            toast.error(apiErrorMessage(error) ?? 'Failed to delete session')
         }
     }, [])
 

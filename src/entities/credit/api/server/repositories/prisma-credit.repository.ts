@@ -1,7 +1,12 @@
 import { injectable } from 'inversify'
 import { prisma } from '@/shared/lib/database/prisma'
 import { ICreditRepository } from '../interfaces/credit-repository.interface'
-import type { UserCredits, CreditTransaction, CreateTransactionInput } from '../../../model/types'
+import type {
+    UserCredits,
+    CreditTransaction,
+    CreateTransactionInput,
+    SpendCreditsInput,
+} from '../../../model/types'
 
 @injectable()
 export class PrismaCreditRepository implements ICreditRepository {
@@ -54,6 +59,31 @@ export class PrismaCreditRepository implements ICreditRepository {
         })
 
         return this.mapToTransaction(transaction)
+    }
+
+    async spendCredits(input: SpendCreditsInput): Promise<UserCredits> {
+        return prisma.$transaction(async (tx) => {
+            const credits = await tx.user_credits.update({
+                where: { userId: input.userId },
+                data: { balance: { decrement: input.amount }, updatedAt: new Date() },
+            })
+
+            await tx.credit_transaction.create({
+                data: {
+                    id: crypto.randomUUID(),
+                    userId: input.userId,
+                    type: 'spend',
+                    amount: -input.amount,
+                    status: 'SUCCESSFUL',
+                    reason: input.reason || null,
+                    generationId: input.generationId || null,
+                    editVersionId: input.editVersionId || null,
+                    createdAt: new Date(),
+                },
+            })
+
+            return this.mapToUserCredits(credits)
+        })
     }
 
     async getTransactions(userId: string, limit?: number): Promise<CreditTransaction[]> {

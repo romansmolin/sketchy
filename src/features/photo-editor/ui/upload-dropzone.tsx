@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
 import { Upload, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { normalizeError } from '@/shared/api/client/error-normalizer'
+import { apiErrorMessage } from '@/shared/api/client/api-error-message'
 import { createProject } from '../api/client/services/project.service'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
@@ -26,7 +26,7 @@ export function UploadDropzone({ onUploaded }: UploadDropzoneProps) {
                 const { project } = await createProject(file)
                 onUploaded(project.id)
             } catch (error) {
-                toast.error(normalizeError(error).message || 'Upload failed')
+                toast.error(apiErrorMessage(error) ?? 'Upload failed')
                 setIsUploading(false)
             }
         },

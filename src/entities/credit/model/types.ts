@@ -25,6 +25,14 @@ export interface CreditTransaction {
     createdAt: Date
 }
 
+export interface SpendCreditsInput {
+    userId: string
+    amount: number
+    reason?: string
+    editVersionId?: string
+    generationId?: string
+}
+
 export interface CreateTransactionInput {
     userId: string
     type: TransactionType

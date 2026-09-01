@@ -121,7 +121,7 @@ export function EditorChat({
                         <button
                             key={chip.label}
                             type="button"
-                            disabled={isEditing}
+                            disabled={isEditing || !canAfford}
                             onClick={() => onSend(chip.prompt)}
                             className="rounded-full border border-neutral-700 px-2.5 py-1 text-xs text-neutral-300 hover:bg-neutral-900 disabled:opacity-40"
                             data-testid="chat-chip"
@@ -145,7 +145,7 @@ export function EditorChat({
                             <button
                                 key={style.id}
                                 type="button"
-                                disabled={isEditing}
+                                disabled={isEditing || !canAfford}
                                 onClick={() => onSend(style.prompt)}
                                 className="rounded-full border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-400 hover:text-neutral-100 disabled:opacity-40"
                             >

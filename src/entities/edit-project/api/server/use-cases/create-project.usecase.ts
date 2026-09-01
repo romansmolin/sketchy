@@ -49,19 +49,26 @@ export class CreateProjectUseCase {
             status: 'processing',
         })
 
-        const imageUrl = await LocalStorage.saveProjectImage(
-            userId,
-            project.id,
-            version.id,
-            input.fileBuffer,
-            extensionFrom(input.filename),
-        )
+        try {
+            const imageUrl = await LocalStorage.saveProjectImage(
+                userId,
+                project.id,
+                version.id,
+                input.fileBuffer,
+                extensionFrom(input.filename),
+            )
 
-        const completed = await this.repo.updateVersion(version.id, {
-            status: 'completed',
-            imageUrl,
-        })
+            const completed = await this.repo.updateVersion(version.id, {
+                status: 'completed',
+                imageUrl,
+            })
 
-        return { project, version: completed }
+            return { project, version: completed }
+        } catch (error) {
+            // Storage failed: don't leave an orphaned project with a stuck
+            // `processing` root version. Versions cascade with the project.
+            await this.repo.deleteProject(project.id)
+            throw error
+        }
     }
 }

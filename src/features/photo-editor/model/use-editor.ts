@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { normalizeError } from '@/shared/api/client/error-normalizer'
+import { apiErrorMessage, apiErrorStatus } from '@/shared/api/client/api-error-message'
 import {
     applyEdit,
     getProject,
@@ -38,7 +38,7 @@ export function useEditor(projectId: string, options: UseEditorOptions = {}) {
                 return latestCompleted?.id ?? v[0]?.id ?? null
             })
         } catch (err) {
-            setError(normalizeError(err).message || 'Failed to load project')
+            setError(apiErrorMessage(err) ?? 'Failed to load project')
         } finally {
             setIsLoading(false)
         }
@@ -92,18 +92,20 @@ export function useEditor(projectId: string, options: UseEditorOptions = {}) {
                 const { version } = await applyEdit(projectId, trimmed, activeVersionId)
                 setVersions((current) => [...current, version])
                 setActiveVersionId(version.id)
-                await optionsRef.current.onAfterEdit?.()
             } catch (err) {
-                const message = normalizeError(err).message || 'Edit failed'
-                if (message === 'Insufficient credits') {
+                if (apiErrorStatus(err) === 400 && apiErrorMessage(err) === 'Insufficient credits') {
                     setInsufficientOpen(true)
                 } else {
-                    toast.error(message)
+                    toast.error(apiErrorMessage(err) ?? 'Edit failed')
                     await load() // pick up the failed version row for the chat
                 }
             } finally {
+                // Clear the pending bubble before the balance round-trip so the
+                // prompt does not briefly render twice.
                 setPendingPrompt(null)
                 setIsEditing(false)
+                // Balance refreshes after every edit attempt, success or not.
+                await optionsRef.current.onAfterEdit?.()
             }
         },
         [projectId, activeVersionId, isEditing, load],

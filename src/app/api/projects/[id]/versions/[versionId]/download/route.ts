@@ -20,8 +20,11 @@ export async function GET(
         const { id, versionId } = await context.params
 
         const { versions } = await container.get(GetProjectUseCase).execute(session.user.id, id)
-        const index = versions.findIndex((v) => v.id === versionId)
-        const version = index >= 0 ? versions[index] : null
+        // Number by position among COMPLETED versions so `v<n>` matches the
+        // filmstrip label in editor-workspace.tsx (which ignores failed edits).
+        const completed = versions.filter((v) => v.status === 'completed')
+        const index = completed.findIndex((v) => v.id === versionId)
+        const version = index >= 0 ? completed[index] : null
 
         if (!version || !version.imageUrl) {
             return NextResponse.json({ error: 'Version not found' }, { status: 404 })

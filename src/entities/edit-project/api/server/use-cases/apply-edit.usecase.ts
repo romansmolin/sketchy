@@ -93,13 +93,9 @@ export class ApplyEditUseCase {
         // Deduct only after a delivered edit. A bookkeeping failure here must not
         // rewind the version — the user already has the image.
         try {
-            const newBalance = credits.balance - EDIT_COST_CREDITS
-            await this.creditRepo.updateBalance(userId, newBalance)
-            await this.creditRepo.createTransaction({
+            await this.creditRepo.spendCredits({
                 userId,
-                type: 'spend',
-                amount: -EDIT_COST_CREDITS,
-                status: 'SUCCESSFUL',
+                amount: EDIT_COST_CREDITS,
                 reason: `Photo edit: ${input.prompt.slice(0, 120)}`,
                 editVersionId: version.id,
             })

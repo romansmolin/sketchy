@@ -49,4 +49,45 @@ test.describe('Chat photo editor', () => {
         await expect(page.getByText('Session deleted')).toBeVisible()
         await expect(sessions).toHaveCount(before - 1)
     })
+
+    test('a 400 Insufficient credits response opens the buy-credits modal', async ({ page }) => {
+        await signIn(page)
+        await page.goto('/editor')
+
+        await page
+            .locator('[data-testid="editor-upload-dropzone"] input[type="file"]')
+            .setInputFiles(fixture)
+        await page.waitForURL(/\/editor\/[\w-]+/)
+        await expect(page.locator('[data-testid="editor-workspace"]')).toBeVisible()
+
+        const projectId = page.url().split('/editor/')[1]
+
+        // Stub the edit call so no paid model request is made.
+        await page.route('**/api/projects/*/edits', (route) =>
+            route.fulfill({
+                status: 400,
+                contentType: 'application/json',
+                body: JSON.stringify({ error: 'Insufficient credits' }),
+            }),
+        )
+
+        await page.locator('[data-testid="chat-input"]').fill('make the background purple')
+        await page.locator('[data-testid="chat-send"]').click()
+
+        await expect(page.locator('[data-testid="insufficient-modal"]')).toBeVisible()
+
+        await page.unroute('**/api/projects/*/edits')
+        await page.request.delete(`/api/projects/${projectId}`)
+    })
+
+    test('a foreign or missing project is not distinguishable (404)', async ({ page }) => {
+        await signIn(page)
+
+        // Syntactically valid but non-existent id — a foreign/missing project must
+        // never be a 200 or a 500.
+        const response = await page.request.get(
+            '/api/projects/clzzzzzzzzzzzzzzzzzzzzzzzz',
+        )
+        expect(response.status()).toBe(404)
+    })
 })
