@@ -4,6 +4,5 @@ export { createProject, versionDownloadHref } from './api/client/services/projec
 export type { ProjectDto, ProjectListItemDto, VersionDto } from './api/client/services/project.service'
 export { EditorSidebar } from './ui/editor-sidebar'
 export { UploadDropzone } from './ui/upload-dropzone'
-// Task 9 creates these ./ui/* components; uncomment these exports there.
-// export { EditorWorkspace } from './ui/editor-workspace'
-// export { EditorChat } from './ui/editor-chat'
+export { EditorWorkspace } from './ui/editor-workspace'
+export { EditorChat } from './ui/editor-chat'
