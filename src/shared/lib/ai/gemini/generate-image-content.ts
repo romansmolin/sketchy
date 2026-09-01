@@ -144,6 +144,7 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
                 console.info(`${logPrefix} text response (no image)`, {
                     attempt,
                     finishReason: lastFinishReason,
+                    text,
                 })
                 return { kind: 'text', text }
             }

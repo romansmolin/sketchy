@@ -94,6 +94,10 @@ test.describe('Chat photo editor', () => {
 
         const projectId = page.url().split('/editor/')[1]
 
+        const activeImage = page.locator('[data-testid="editor-active-image"]')
+        await expect(activeImage).toBeVisible()
+        const srcBeforePrompt = await activeImage.getAttribute('src')
+
         await page.route('**/api/projects/*/edits', (route) =>
             route.fulfill({
                 status: 201,
@@ -124,6 +128,12 @@ test.describe('Chat photo editor', () => {
         await expect(note).toContainText('no credits were charged')
         await expect(page.locator('[data-testid="chat-retry"]')).toHaveCount(0)
         await expect(page.locator('.bg-rose-950\\/60')).toHaveCount(0)
+
+        // The canvas must stay on the previous image — the text reply produced no
+        // new version to switch to. This pins the active-version guard in
+        // use-editor.ts (dropping it would regress this).
+        await expect(activeImage).toBeVisible()
+        expect(await activeImage.getAttribute('src')).toBe(srcBeforePrompt)
 
         await page.unroute('**/api/projects/*/edits')
         await page.request.delete(`/api/projects/${projectId}`)

@@ -85,7 +85,7 @@ export function EditorChat({
                         )}
                         {version.status === 'failed' && version.assistantNote && (
                             <div
-                                className="mr-8 space-y-1 rounded-2xl rounded-bl-sm bg-neutral-900 px-3 py-2 text-sm text-neutral-300"
+                                className="mr-8 space-y-2 rounded-2xl rounded-bl-sm bg-neutral-900 px-3 py-2 text-sm text-neutral-300"
                                 data-testid="chat-assistant-note"
                             >
                                 <p>{version.assistantNote}</p>

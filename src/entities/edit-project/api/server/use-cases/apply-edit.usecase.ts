@@ -71,6 +71,7 @@ export class ApplyEditUseCase {
                     projectId,
                     versionId: version.id,
                     userId,
+                    assistantNote: result.text.slice(0, 200),
                 })
                 return this.repo.updateVersion(version.id, {
                     status: 'failed',
