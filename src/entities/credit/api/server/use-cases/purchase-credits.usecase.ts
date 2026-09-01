@@ -2,9 +2,12 @@ import { inject, injectable } from 'inversify'
 import type { ICreditRepository } from '../interfaces/credit-repository.interface'
 import { AppError } from '@/shared/errors/app-error'
 import { CreatePaymentCheckoutUseCase } from '@/entities/payment/api/server/use-cases/create-payment-checkout.usecase'
-
-const CENTS_PER_CREDIT = 2
-const DEFAULT_CURRENCY = 'EUR'
+import {
+    CENTS_PER_CREDIT,
+    CREDIT_CURRENCY,
+    MAX_CREDITS,
+    MIN_CREDITS,
+} from '@/shared/config/credit-pricing.config'
 
 @injectable()
 export class PurchaseCreditsUseCase {
@@ -15,16 +18,13 @@ export class PurchaseCreditsUseCase {
     ) {}
 
     async execute(userId: string, credits: number) {
-        if (!Number.isInteger(credits) || credits <= 0) {
-            throw AppError.validationError('Credits must be a positive integer')
+        if (!Number.isInteger(credits) || credits < MIN_CREDITS || credits > MAX_CREDITS) {
+            throw AppError.validationError(
+                `Credits must be an integer between ${MIN_CREDITS} and ${MAX_CREDITS}`,
+            )
         }
 
         const amountCents = credits * CENTS_PER_CREDIT
-
-        const backendUrl = process.env.BACKEND_URL
-        if (!backendUrl) {
-            throw AppError.internalError('BACKEND_URL is not configured')
-        }
 
         await this.creditRepo.getOrCreateBalance(userId)
 
@@ -33,9 +33,8 @@ export class PurchaseCreditsUseCase {
         const checkout = await this.paymentCheckoutUseCase.execute({
             userId,
             amountCents,
-            currency: DEFAULT_CURRENCY,
+            currency: CREDIT_CURRENCY,
             description,
-            returnUrl: `${backendUrl}/api/payments/secure-processor/return`,
             metadata: {
                 reference_id: `credits:${credits}`,
             },

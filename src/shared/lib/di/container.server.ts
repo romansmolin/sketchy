@@ -37,7 +37,7 @@ import { PrismaPaymentTokenRepository } from '@/entities/payment/api/server/repo
 import { PaymentGatewayAdapter } from '@/entities/payment/api/server/interfaces/payment-gateway.interface'
 import { SecureProcessorAdapter } from '@/entities/payment/api/server/adapters/secure-processor.adapter'
 import { CreatePaymentCheckoutUseCase } from '@/entities/payment/api/server/use-cases/create-payment-checkout.usecase'
-import { UpdatePaymentFromReturnUseCase } from '@/entities/payment/api/server/use-cases/update-payment-from-return.usecase'
+import { HandleReturnUseCase } from '@/entities/payment/api/server/use-cases/handle-return.usecase'
 import { HandlePaymentWebhookUseCase } from '@/entities/payment/api/server/use-cases/handle-payment-webhook.usecase'
 import { SecureProcessorReturnController } from '@/entities/payment/api/server/controller/secure-processor-return.controller'
 import { SecureProcessorWebhookController } from '@/entities/payment/api/server/controller/secure-processor-webhook.controller'
@@ -89,7 +89,7 @@ export function initializeContainer(): void {
     container.bind<IPaymentTokenRepository>('IPaymentTokenRepository').to(PrismaPaymentTokenRepository)
     container.bind<PaymentGatewayAdapter>('PaymentGatewayAdapter').to(SecureProcessorAdapter)
     container.bind(CreatePaymentCheckoutUseCase).toSelf()
-    container.bind(UpdatePaymentFromReturnUseCase).toSelf()
+    container.bind(HandleReturnUseCase).toSelf()
     container.bind(HandlePaymentWebhookUseCase).toSelf()
     container.bind(SecureProcessorReturnController).toSelf()
     container.bind(SecureProcessorWebhookController).toSelf()

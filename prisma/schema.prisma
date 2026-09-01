@@ -187,8 +187,10 @@ model payment_token {
   id          String               @id @default(cuid())
   userId      String
   status      PaymentTokenStatus
-  gatewayUid  String?
-  gatewayToken String?
+  gatewayUid  String?            @unique
+  gatewayToken String?            @unique
+  trackingId   String?            @unique
+  errorMessage String?
   rawPayload  Json?
   amountCents Int
   currency    String
