@@ -24,6 +24,7 @@ model user {
   generations      image_generation[]
   creditTransactions credit_transaction[]
   paymentTokens    payment_token[]
+  editProjects     edit_project[]
 
   @@map("user")
 }
@@ -92,6 +93,41 @@ model image_generation {
   @@map("image_generation")
 }
 
+// Chat photo editor
+model edit_project {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     user           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions edit_version[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("edit_project")
+}
+
+model edit_version {
+  id              String           @id @default(cuid())
+  projectId       String
+  parentVersionId String?
+  prompt          String?
+  status          GenerationStatus
+  imageUrl        String?
+  errorMessage    String?
+  costCredits     Int              @default(0)
+  createdAt       DateTime         @default(now())
+
+  project           edit_project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent            edit_version?       @relation("VersionChain", fields: [parentVersionId], references: [id], onDelete: SetNull)
+  children          edit_version[]      @relation("VersionChain")
+  creditTransaction credit_transaction?
+
+  @@index([projectId, createdAt])
+  @@map("edit_version")
+}
+
 enum GenerationStatus {
   processing
   completed
@@ -121,11 +157,13 @@ model credit_transaction {
   reason        String?
   generationId  String?  @unique
   paymentTokenId String? @unique
+  editVersionId String? @unique
   createdAt     DateTime @default(now())
 
   user          user     @relation(fields: [userId], references: [id], onDelete: Cascade)
   generation    image_generation? @relation(fields: [generationId], references: [id], onDelete: SetNull)
   paymentToken  payment_token? @relation(fields: [paymentTokenId], references: [id], onDelete: SetNull)
+  editVersion   edit_version? @relation(fields: [editVersionId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("credit_transaction")
