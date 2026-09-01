@@ -95,4 +95,44 @@ export class LocalStorage {
             }
         }
     }
+
+    /**
+     * Save a chat-editor version image. Key: projects/<userId>/<projectId>/<versionId>.<ext>
+     */
+    static async saveProjectImage(
+        userId: string,
+        projectId: string,
+        versionId: string,
+        buffer: Buffer,
+        extension: string,
+    ): Promise<string> {
+        const key = `projects/${userId}/${projectId}/${versionId}${extension}`
+
+        await s3.send(
+            new PutObjectCommand({
+                Bucket: BUCKET,
+                Key: key,
+                Body: buffer,
+                ContentType: getContentType(extension),
+            }),
+        )
+
+        return getPublicUrl(key)
+    }
+
+    /**
+     * Delete an object addressed by its public bucket URL. URLs outside this
+     * bucket and already-missing objects are ignored.
+     */
+    static async deleteObjectByUrl(url: string): Promise<void> {
+        const prefix = `https://${BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/`
+        if (!url.startsWith(prefix)) return
+
+        const key = url.slice(prefix.length)
+        try {
+            await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
+        } catch {
+            // Ignore — object may already be gone
+        }
+    }
 }
