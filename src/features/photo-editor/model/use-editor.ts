@@ -1,0 +1,138 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { normalizeError } from '@/shared/api/client/error-normalizer'
+import {
+    applyEdit,
+    getProject,
+    versionDownloadHref,
+    type ProjectDto,
+    type VersionDto,
+} from '../api/client/services/project.service'
+
+type UseEditorOptions = {
+    onAfterEdit?: () => void | Promise<void>
+}
+
+export function useEditor(projectId: string, options: UseEditorOptions = {}) {
+    const [project, setProject] = useState<ProjectDto | null>(null)
+    const [versions, setVersions] = useState<VersionDto[]>([])
+    const [activeVersionId, setActiveVersionId] = useState<string | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
+    const [isEditing, setIsEditing] = useState(false)
+    const [pendingPrompt, setPendingPrompt] = useState<string | null>(null)
+    const [insufficientOpen, setInsufficientOpen] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    const load = useCallback(async () => {
+        try {
+            const { project: p, versions: v } = await getProject(projectId)
+            setProject(p)
+            setVersions(v)
+            setActiveVersionId((current) => {
+                if (current && v.some((x) => x.id === current)) return current
+                const latestCompleted = [...v].reverse().find((x) => x.status === 'completed')
+                return latestCompleted?.id ?? v[0]?.id ?? null
+            })
+        } catch (err) {
+            setError(normalizeError(err).message || 'Failed to load project')
+        } finally {
+            setIsLoading(false)
+        }
+    }, [projectId])
+
+    useEffect(() => {
+        void load()
+    }, [load])
+
+    const rootVersion = useMemo(
+        () => versions.find((v) => v.parentVersionId === null) ?? null,
+        [versions],
+    )
+
+    const activeVersion = useMemo(
+        () => versions.find((v) => v.id === activeVersionId) ?? null,
+        [versions, activeVersionId],
+    )
+
+    const canUndo = Boolean(activeVersion?.parentVersionId)
+
+    const redoTarget = useMemo(() => {
+        if (!activeVersionId) return null
+        return (
+            versions.find(
+                (v) => v.parentVersionId === activeVersionId && v.status === 'completed',
+            ) ?? null
+        )
+    }, [versions, activeVersionId])
+
+    const undo = useCallback(() => {
+        if (activeVersion?.parentVersionId) setActiveVersionId(activeVersion.parentVersionId)
+    }, [activeVersion])
+
+    const redo = useCallback(() => {
+        if (redoTarget) setActiveVersionId(redoTarget.id)
+    }, [redoTarget])
+
+    const selectVersion = useCallback((id: string) => {
+        setActiveVersionId(id)
+    }, [])
+
+    const sendPrompt = useCallback(
+        async (prompt: string) => {
+            const trimmed = prompt.trim()
+            if (!trimmed || isEditing || !activeVersionId) return
+
+            setIsEditing(true)
+            setPendingPrompt(trimmed)
+            try {
+                const { version } = await applyEdit(projectId, trimmed, activeVersionId)
+                setVersions((current) => [...current, version])
+                setActiveVersionId(version.id)
+                await options.onAfterEdit?.()
+            } catch (err) {
+                const message = normalizeError(err).message || 'Edit failed'
+                if (message === 'Insufficient credits') {
+                    setInsufficientOpen(true)
+                } else {
+                    toast.error(message)
+                    await load() // pick up the failed version row for the chat
+                }
+            } finally {
+                setPendingPrompt(null)
+                setIsEditing(false)
+            }
+        },
+        [projectId, activeVersionId, isEditing, load, options],
+    )
+
+    const download = useCallback(() => {
+        if (!activeVersionId) return
+        const link = document.createElement('a')
+        link.href = versionDownloadHref(projectId, activeVersionId)
+        link.rel = 'noopener'
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+    }, [projectId, activeVersionId])
+
+    return {
+        project,
+        versions,
+        rootVersion,
+        activeVersion,
+        activeVersionId,
+        isLoading,
+        isEditing,
+        pendingPrompt,
+        insufficientOpen,
+        closeInsufficient: () => setInsufficientOpen(false),
+        error,
+        selectVersion,
+        undo,
+        redo,
+        canUndo,
+        canRedo: Boolean(redoTarget),
+        sendPrompt,
+        download,
+    }
+}
