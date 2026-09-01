@@ -61,6 +61,12 @@ export const WalletPage = () => {
         void refreshWallet()
     }
 
+    const scrollToPurchaseCard = () => {
+        document
+            .getElementById('buy-credits-card')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
     return (
         <div className="min-h-screen bg-background">
             <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-16 pt-10">
@@ -75,36 +81,41 @@ export const WalletPage = () => {
                 </header>
 
                 <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-                    <GenericCard
-                        cardTitle="Buy credits"
-                        cardDescripiton="Pick a pack or enter a custom amount."
-                        cardContent={
-                            <CreditPurchaseForm
-                                presets={presets}
-                                minEuro={minEuro}
-                                maxEuro={maxEuro}
-                                selectedPreset={selectedPreset}
-                                customAmount={customAmount}
-                                customCredits={customCredits}
-                                customChargeEuro={customChargeEuro}
-                                customError={customError}
-                                selectedCredits={selectedCredits}
-                                checkoutUrl={checkoutUrl}
-                                isSubmitting={isSubmitting}
-                                onSelectPreset={selectPreset}
-                                onCustomAmountChange={updateCustomAmount}
-                                onPurchase={startPurchase}
-                                onCloseCheckout={handleCloseCheckout}
-                            />
-                        }
-                    />
+                    <div id="buy-credits-card">
+                        <GenericCard
+                            cardTitle="Buy credits"
+                            cardDescripiton="Pick a pack or enter a custom amount."
+                            cardContent={
+                                <CreditPurchaseForm
+                                    presets={presets}
+                                    minEuro={minEuro}
+                                    maxEuro={maxEuro}
+                                    selectedPreset={selectedPreset}
+                                    customAmount={customAmount}
+                                    customCredits={customCredits}
+                                    customChargeEuro={customChargeEuro}
+                                    customError={customError}
+                                    selectedCredits={selectedCredits}
+                                    checkoutUrl={checkoutUrl}
+                                    isSubmitting={isSubmitting}
+                                    onSelectPreset={selectPreset}
+                                    onCustomAmountChange={updateCustomAmount}
+                                    onPurchase={startPurchase}
+                                    onCloseCheckout={handleCloseCheckout}
+                                />
+                            }
+                        />
+                    </div>
 
                     <GenericCard
                         cardTitle="Wallet summary"
                         cardDescripiton="Overview of your credits."
                         cardContent={
                             wallet ? (
-                                <WalletSummary summary={wallet.wallet} />
+                                <WalletSummary
+                                    summary={wallet.wallet}
+                                    onBuyCredits={scrollToPurchaseCard}
+                                />
                             ) : (
                                 <div className="grid gap-3">
                                     <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
