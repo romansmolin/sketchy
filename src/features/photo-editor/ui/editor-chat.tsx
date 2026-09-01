@@ -70,9 +70,14 @@ export function EditorChat({
                         <div className="ml-8 rounded-2xl rounded-br-sm bg-neutral-800 px-3 py-2 text-sm">
                             {version.prompt}
                         </div>
+                        {version.status === 'processing' && (
+                            <div className="mr-8 flex items-center gap-2 rounded-2xl rounded-bl-sm bg-neutral-900 px-3 py-2 text-sm text-neutral-400">
+                                <Loader2 className="h-4 w-4 animate-spin" /> Editing your image...
+                            </div>
+                        )}
                         {version.status === 'completed' && (
                             <div className="mr-8 space-y-2 rounded-2xl rounded-bl-sm bg-neutral-900 px-3 py-2 text-sm text-neutral-300">
-                                <p>Done. Applied: {version.prompt}</p>
+                                <p>Done. Applied: {version.prompt}.</p>
                                 {version.imageUrl && (
                                     <img src={version.imageUrl} alt="" className="max-h-40 rounded-lg" />
                                 )}
@@ -84,6 +89,15 @@ export function EditorChat({
                                 <p className="mt-1 text-xs text-rose-400/80">
                                     Your credits were not charged.
                                 </p>
+                                <button
+                                    type="button"
+                                    disabled={isEditing || !version.prompt}
+                                    onClick={() => version.prompt && onSend(version.prompt)}
+                                    className="mt-2 rounded-full border border-rose-800 px-2.5 py-1 text-xs font-medium text-rose-200 hover:bg-rose-900/40 disabled:opacity-40"
+                                    data-testid="chat-retry"
+                                >
+                                    Retry
+                                </button>
                             </div>
                         )}
                     </div>
