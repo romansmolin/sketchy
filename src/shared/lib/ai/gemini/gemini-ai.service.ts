@@ -25,8 +25,7 @@ export class GaminiAiServie implements IGeminiAiService {
             client: this.geminiAiClient,
             model: this.model,
             prompt: input.prompt,
-            imageBuffer: input.imageBuffer,
-            mimeType: input.mimeType,
+            images: [{ buffer: input.imageBuffer, mimeType: input.mimeType }],
             logPrefix: LOG_PREFIX,
         })
 

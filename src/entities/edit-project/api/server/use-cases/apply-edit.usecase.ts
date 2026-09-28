@@ -57,8 +57,7 @@ export class ApplyEditUseCase {
             const mimeType = source.headers.get('content-type') ?? 'image/png'
 
             const result = await this.provider.editImage({
-                imageBuffer,
-                mimeType,
+                images: [{ buffer: imageBuffer, mimeType }],
                 prompt: input.prompt,
             })
 

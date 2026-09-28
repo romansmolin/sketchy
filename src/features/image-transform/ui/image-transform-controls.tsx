@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Upload, Sparkles, Loader2 } from 'lucide-react'
-import { GENERATION_STYLES } from '@/shared/config/generation-styles'
+import { DEFAULT_STYLE_COST, GENERATION_STYLES, getGenerationStyle } from '@/shared/config/generation-styles'
 import type { ImageTransformDropzone, TransformStyle } from '../model/use-image-transform'
 
 type ImageTransformControlsProps = {
@@ -13,6 +14,7 @@ type ImageTransformControlsProps = {
     isProcessing: boolean
     onTransform: () => void
     creditsSlot?: ReactNode
+    balance: number
 }
 
 export function ImageTransformControls({
@@ -24,7 +26,12 @@ export function ImageTransformControls({
     isProcessing,
     onTransform,
     creditsSlot,
+    balance,
 }: ImageTransformControlsProps) {
+    const cost = selectedStyle
+        ? (getGenerationStyle(selectedStyle)?.costCredits ?? DEFAULT_STYLE_COST)
+        : DEFAULT_STYLE_COST
+    const canAfford = balance >= cost
     return (
         <div className="space-y-6">
             <div
@@ -116,9 +123,10 @@ export function ImageTransformControls({
 
             <Button
                 onClick={onTransform}
-                disabled={!file || !selectedStyle || isProcessing}
+                disabled={!file || !selectedStyle || isProcessing || !canAfford}
                 className="w-full h-12 text-lg"
                 size="lg"
+                data-testid="transform-submit"
             >
                 {isProcessing ? (
                     <>
@@ -128,10 +136,18 @@ export function ImageTransformControls({
                 ) : (
                     <>
                         <Sparkles className="w-5 h-5 mr-2" />
-                        Transform Image
+                        Transform Image · {cost} credits
                     </>
                 )}
             </Button>
+            {!canAfford && (
+                <p className="text-sm text-amber-500">
+                    Not enough credits.{' '}
+                    <Link href="/wallet" className="underline">
+                        Buy credits
+                    </Link>
+                </p>
+            )}
         </div>
     )
 }

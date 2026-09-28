@@ -1,6 +1,6 @@
 export interface ImageEditInput {
-    imageBuffer: Buffer
-    mimeType: string
+    /** One image for a single-photo edit; more than one for a multi-image merge (e.g. collage). */
+    images: { buffer: Buffer; mimeType: string }[]
     prompt: string
 }
 

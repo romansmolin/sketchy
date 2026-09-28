@@ -42,4 +42,14 @@ test.describe('Style picker', () => {
         await expect(anime).toHaveAttribute('aria-pressed', 'true')
         await expect(comics).toHaveAttribute('aria-pressed', 'false')
     })
+
+    test('shows the credit cost on the transform button before and after picking a style', async ({
+        page,
+    }) => {
+        const submit = page.locator('[data-testid="transform-submit"]')
+        await expect(submit).toContainText('credits')
+
+        await page.locator('[data-testid="style-option-noir"]').click()
+        await expect(submit).toContainText('5 credits')
+    })
 })

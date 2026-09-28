@@ -7,6 +7,7 @@ import {
     Frame,
     GalleryHorizontal,
     Image,
+    Layers,
     LifeBuoy,
     Map,
     PieChart,
@@ -29,6 +30,10 @@ import {
 } from '@/shared/ui/sidebar'
 import { NavMain } from '../sidebar-nav-menu/sidebar-nav-menu'
 import { Logo } from '@/shared/components/logo/logo'
+// Deep import, not the barrel: `@/entities/user`'s index.ts also re-exports
+// server-only Prisma code, which breaks the client bundle for this component.
+import { UserMenu } from '@/entities/user/ui/user-menu'
+import { LogoutButton } from '@/features/auth'
 
 const data = {
     user: {
@@ -61,6 +66,11 @@ const data = {
             //         url: '#',
             //     },
             // ],
+        },
+        {
+            title: 'Collage',
+            url: '/collage',
+            icon: Layers,
         },
         {
             title: 'Gallery',
@@ -142,7 +152,12 @@ export function SidebarVariant01({ ...props }: React.ComponentProps<typeof Sideb
                 <NavMain items={data.navMain} />
             </SidebarContent>
 
-            <SidebarFooter></SidebarFooter>
+            <SidebarFooter>
+                <div className="flex items-center justify-between gap-2 px-2 py-2">
+                    <UserMenu />
+                    <LogoutButton size="sm" />
+                </div>
+            </SidebarFooter>
         </Sidebar>
     )
 }

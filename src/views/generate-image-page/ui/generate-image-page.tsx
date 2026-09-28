@@ -48,6 +48,7 @@ export const GenerateImagePage = () => {
                         isProcessing={isProcessing}
                         onTransform={handleTransform}
                         creditsSlot={<CreditBalanceCard balance={balance} />}
+                        balance={balance}
                     />
 
                     <ImageTransformResults

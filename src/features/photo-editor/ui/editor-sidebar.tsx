@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2, UserCog, Zap } from 'lucide-react'
 import { Logo } from '@/shared/components/logo/logo'
+import { LogoutButton } from '@/features/auth'
 import { useProjects } from '../model/use-projects'
 
 type EditorSidebarProps = {
@@ -124,6 +125,11 @@ export function EditorSidebar({ activeProjectId, balance }: EditorSidebarProps) 
                 >
                     <UserCog className="h-4 w-4" /> Account
                 </Link>
+                <LogoutButton
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start gap-2 px-3 text-neutral-400 hover:bg-neutral-900 hover:text-neutral-100"
+                />
             </div>
         </aside>
     )

@@ -2,9 +2,16 @@
 
 import { useRouter } from 'next/navigation'
 import { useLogoutMutation } from '../api/client/endpoints'
-import { Button } from '@/shared/ui/button'
+import { Button, type buttonVariants } from '@/shared/ui/button'
+import type { VariantProps } from 'class-variance-authority'
 
-export function LogoutButton() {
+type LogoutButtonProps = {
+    variant?: VariantProps<typeof buttonVariants>['variant']
+    size?: VariantProps<typeof buttonVariants>['size']
+    className?: string
+}
+
+export function LogoutButton({ variant = 'outline', size, className }: LogoutButtonProps = {}) {
     const router = useRouter()
     const [logout, { isLoading }] = useLogoutMutation()
 
@@ -19,7 +26,9 @@ export function LogoutButton() {
 
     return (
         <Button
-            variant="outline"
+            variant={variant}
+            size={size}
+            className={className}
             onClick={handleLogout}
             disabled={isLoading}
             data-testid="logout-button"

@@ -25,8 +25,7 @@ export class GeminiImageEditProvider implements IImageEditProvider {
             client: this.client,
             model: this.model,
             prompt: input.prompt,
-            imageBuffer: input.imageBuffer,
-            mimeType: input.mimeType,
+            images: input.images,
             logPrefix: LOG_PREFIX,
             allowTextResponse: true,
         })

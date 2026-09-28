@@ -23,6 +23,7 @@ import { GetProjectsUseCase } from '@/entities/edit-project/api/server/use-cases
 import { GetProjectUseCase } from '@/entities/edit-project/api/server/use-cases/get-project.usecase'
 import { ApplyEditUseCase } from '@/entities/edit-project/api/server/use-cases/apply-edit.usecase'
 import { DeleteProjectUseCase } from '@/entities/edit-project/api/server/use-cases/delete-project.usecase'
+import { CreateCollageProjectUseCase } from '@/entities/edit-project/api/server/use-cases/create-collage-project.usecase'
 import { ICreditRepository } from '@/entities/credit/api/server/interfaces/credit-repository.interface'
 import { PrismaCreditRepository } from '@/entities/credit/api/server/repositories/prisma-credit.repository'
 import { GetBalanceUseCase } from '@/entities/credit/api/server/use-cases/get-balance.usecase'
@@ -76,6 +77,7 @@ export function initializeContainer(): void {
     container.bind(GetProjectUseCase).toSelf()
     container.bind(ApplyEditUseCase).toSelf()
     container.bind(DeleteProjectUseCase).toSelf()
+    container.bind(CreateCollageProjectUseCase).toSelf()
 
     // Credit entity bindings
     container.bind<ICreditRepository>('ICreditRepository').to(PrismaCreditRepository)

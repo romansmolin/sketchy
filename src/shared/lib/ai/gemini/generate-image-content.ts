@@ -47,8 +47,8 @@ export interface GeminiImageRequest {
     client: GoogleGenAI
     model: string
     prompt: string
-    imageBuffer: Buffer
-    mimeType: string
+    /** One image for a single-photo edit; more than one for a multi-image merge (e.g. collage). */
+    images: { buffer: Buffer; mimeType: string }[]
     logPrefix: string
     /**
      * When true, a response that carries only text (e.g. the model asking a
@@ -68,15 +68,18 @@ export type GeminiImageOutput =
  * blocks. Shared by the style-transform service and the chat-edit provider.
  */
 export async function generateImageContent(req: GeminiImageRequest): Promise<GeminiImageOutput> {
-    const { client, model, prompt, imageBuffer, mimeType, logPrefix, allowTextResponse } = req
-    const base64Image = imageBuffer.toString('base64')
+    const { client, model, prompt, images, logPrefix, allowTextResponse } = req
+    const imageParts = images.map((image) => ({
+        inlineData: { data: image.buffer.toString('base64'), mimeType: image.mimeType },
+    }))
     let lastFinishReason = 'UNKNOWN'
 
     console.info(`${logPrefix} generateImage start`, {
         model,
         prompt,
-        inputMimeType: mimeType,
-        inputBytes: imageBuffer.length,
+        inputImages: images.length,
+        inputMimeTypes: images.map((image) => image.mimeType),
+        inputBytes: images.reduce((sum, image) => sum + image.buffer.length, 0),
         maxAttempts: MAX_ATTEMPTS,
     })
 
@@ -88,10 +91,7 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
                 contents: [
                     {
                         role: 'user',
-                        parts: [
-                            { inlineData: { data: base64Image, mimeType } },
-                            { text: prompt },
-                        ],
+                        parts: [...imageParts, { text: prompt }],
                     },
                 ],
             })
