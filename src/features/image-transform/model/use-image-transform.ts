@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useDropzone, type DropzoneState, type FileRejection } from 'react-dropzone'
 import { toast } from 'sonner'
 import { normalizeError } from '@/shared/api/client/error-normalizer'
+import { resizeImageForUpload } from '@/shared/lib/upload/resize-image'
 import {
     createGeneration,
     deleteGeneration as deleteGenerationRequest,
@@ -72,11 +73,11 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
         return () => URL.revokeObjectURL(url)
     }, [file])
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
+    const onDrop = useCallback(async (acceptedFiles: File[]) => {
         const uploadedFile = acceptedFiles[0]
         if (!uploadedFile) return
 
-        setFile(uploadedFile)
+        setFile(await resizeImageForUpload(uploadedFile))
         setCompletedGeneration(null)
     }, [])
 

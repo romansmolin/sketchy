@@ -5,26 +5,51 @@ import { useDropzone, type FileRejection } from 'react-dropzone'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/shared/api/client/api-error-message'
+import { resizeImageForUpload } from '@/shared/lib/upload/resize-image'
 import { MIN_COLLAGE_IMAGES, MAX_COLLAGE_IMAGES } from '@/shared/config/edit-pricing.config'
 import { createCollage } from '../api/client/services/collage.service'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
+// Several resized photos travel in one request; stay safely under Vercel's
+// ~4.5MB hard cap on a Serverless Function's request body.
+const MAX_TOTAL_UPLOAD_BYTES = 4 * 1024 * 1024
 
 export function useCollage() {
     const router = useRouter()
     const [files, setFiles] = useState<File[]>([])
     const [prompt, setPrompt] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [previewUrls, setPreviewUrls] = useState<string[]>([])
+    const previewUrls = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files])
 
     useEffect(() => {
-        const urls = files.map((file) => URL.createObjectURL(file))
-        setPreviewUrls(urls)
-        return () => urls.forEach((url) => URL.revokeObjectURL(url))
-    }, [files])
+        return () => previewUrls.forEach((url) => URL.revokeObjectURL(url))
+    }, [previewUrls])
 
-    const onDrop = useCallback((accepted: File[]) => {
-        setFiles((current) => [...current, ...accepted].slice(0, MAX_COLLAGE_IMAGES))
+    const onDrop = useCallback(async (accepted: File[]) => {
+        const resized = await Promise.all(
+            accepted.map((file) =>
+                resizeImageForUpload(file, {
+                    maxDimension: 1280,
+                    quality: 0.75,
+                    skipIfUnderBytes: 400 * 1024,
+                }),
+            ),
+        )
+
+        setFiles((current) => {
+            const merged = [...current, ...resized].slice(0, MAX_COLLAGE_IMAGES)
+            const kept: File[] = []
+            let total = 0
+            for (const file of merged) {
+                if (total + file.size > MAX_TOTAL_UPLOAD_BYTES) {
+                    toast.error('These photos are too large together. Remove one or use smaller photos.')
+                    break
+                }
+                kept.push(file)
+                total += file.size
+            }
+            return kept
+        })
     }, [])
 
     const onDropRejected = useCallback((rejections: FileRejection[]) => {
