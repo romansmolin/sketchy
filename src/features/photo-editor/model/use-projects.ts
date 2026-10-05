@@ -10,19 +10,29 @@ import {
 export function useProjects() {
     const [projects, setProjects] = useState<ProjectListItemDto[]>([])
     const [isLoading, setIsLoading] = useState(true)
+    const [hasError, setHasError] = useState(false)
 
     const refresh = useCallback(async () => {
         try {
             const { projects: next } = await getProjects()
             setProjects(next)
+            setHasError(false)
         } catch (error) {
             console.error('Failed to load projects:', error)
+            setHasError(true)
         } finally {
             setIsLoading(false)
         }
     }, [])
 
     useEffect(() => {
+        void refresh()
+    }, [refresh])
+
+    /** Reload after a failure (from a click, so the immediate state reset is fine). */
+    const retry = useCallback(() => {
+        setIsLoading(true)
+        setHasError(false)
         void refresh()
     }, [refresh])
 
@@ -41,5 +51,5 @@ export function useProjects() {
         }
     }, [])
 
-    return { projects, isLoading, refresh, remove }
+    return { projects, isLoading, hasError, refresh, retry, remove }
 }

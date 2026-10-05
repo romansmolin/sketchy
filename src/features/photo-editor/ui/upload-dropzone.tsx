@@ -1,20 +1,31 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
 import { Upload, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { apiErrorMessage } from '@/shared/api/client/api-error-message'
-import { resizeImageForUpload } from '@/shared/lib/upload/resize-image'
+import { cn } from '@/shared/lib/css/utils'
+import { prepareImageUpload, uploadErrorMessage } from '@/shared/lib/upload/prepare-image-upload'
+import {
+    IMAGE_UPLOAD_ACCEPT,
+    IMAGE_UPLOAD_HINT,
+    UNSUPPORTED_IMAGE_MESSAGE,
+    validateImageUploadSize,
+} from '@/shared/lib/upload/upload-formats'
 import { createProject } from '../api/client/services/project.service'
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 type UploadDropzoneProps = {
     onUploaded: (projectId: string) => void
+    /** Replaces the default frame classes (e.g. to shape the zone like an artboard). */
+    className?: string
+    style?: CSSProperties
+    /** Idle content; the uploading state is always the spinner. */
+    children?: ReactNode
+    /** Receives the "open file picker" function, for triggers outside the zone. */
+    openRef?: MutableRefObject<(() => void) | null>
 }
 
-export function UploadDropzone({ onUploaded }: UploadDropzoneProps) {
+export function UploadDropzone({ onUploaded, className, style, children, openRef }: UploadDropzoneProps) {
     const [isUploading, setIsUploading] = useState(false)
 
     const onDrop = useCallback(
@@ -24,11 +35,11 @@ export function UploadDropzone({ onUploaded }: UploadDropzoneProps) {
 
             setIsUploading(true)
             try {
-                const upload = await resizeImageForUpload(file)
+                const upload = await prepareImageUpload(file)
                 const { project } = await createProject(upload)
                 onUploaded(project.id)
             } catch (error) {
-                toast.error(apiErrorMessage(error) ?? 'Upload failed')
+                toast.error(uploadErrorMessage(error))
                 setIsUploading(false)
             }
         },
@@ -38,12 +49,8 @@ export function UploadDropzone({ onUploaded }: UploadDropzoneProps) {
     const onDropRejected = useCallback((rejections: FileRejection[]) => {
         const error = rejections[0]?.errors?.[0]
         if (!error) return
-        if (error.code === 'file-too-large') {
-            toast.error('File too large (max 5MB)')
-            return
-        }
         if (error.code === 'file-invalid-type') {
-            toast.error('Unsupported format. Use PNG or JPEG')
+            toast.error(UNSUPPORTED_IMAGE_MESSAGE)
             return
         }
         toast.error(error.message)
@@ -52,35 +59,47 @@ export function UploadDropzone({ onUploaded }: UploadDropzoneProps) {
     const dropzone = useDropzone({
         onDrop,
         onDropRejected,
-        accept: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] },
+        accept: IMAGE_UPLOAD_ACCEPT,
+        validator: validateImageUploadSize,
         multiple: false,
-        maxSize: MAX_FILE_SIZE,
         disabled: isUploading,
     })
+
+    const { open } = dropzone
+    useEffect(() => {
+        if (!openRef) return
+        openRef.current = open
+        return () => {
+            openRef.current = null
+        }
+    }, [openRef, open])
 
     return (
         <div
             {...dropzone.getRootProps()}
             data-testid="editor-upload-dropzone"
-            className={`flex min-h-[280px] cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-12 text-center transition-colors ${
-                dropzone.isDragActive
-                    ? 'border-neutral-400 bg-neutral-900'
-                    : 'border-neutral-700 hover:bg-neutral-900/60'
-            }`}
+            style={style}
+            className={cn(
+                'flex cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed text-center transition-colors',
+                className ?? 'min-h-[280px] p-12',
+                dropzone.isDragActive ? 'border-primary bg-accent' : 'border-border hover:bg-muted/60',
+            )}
         >
             <input {...dropzone.getInputProps()} />
             {isUploading ? (
                 <>
-                    <Loader2 className="h-10 w-10 animate-spin text-neutral-400" />
-                    <p className="text-sm text-neutral-400">Uploading...</p>
+                    <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">Uploading...</p>
                 </>
+            ) : children ? (
+                children
             ) : (
                 <>
-                    <Upload className="h-10 w-10 text-neutral-500" />
+                    <Upload className="h-10 w-10 text-muted-foreground" />
                     <div>
                         <p className="text-lg font-medium">Drop a photo here</p>
-                        <p className="mt-1 text-sm text-neutral-400">
-                            or click to choose · PNG, JPEG (max 5MB)
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            or click to choose · {IMAGE_UPLOAD_HINT}
                         </p>
                     </div>
                 </>

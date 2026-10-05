@@ -2,7 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useDropzone, type DropzoneState, type FileRejection } from 'react-dropzone'
 import { toast } from 'sonner'
 import { normalizeError } from '@/shared/api/client/error-normalizer'
-import { resizeImageForUpload } from '@/shared/lib/upload/resize-image'
+import { prepareImageUpload, uploadErrorMessage } from '@/shared/lib/upload/prepare-image-upload'
+import {
+    IMAGE_UPLOAD_ACCEPT,
+    UNSUPPORTED_IMAGE_MESSAGE,
+    validateImageUploadSize,
+} from '@/shared/lib/upload/upload-formats'
 import {
     createGeneration,
     deleteGeneration as deleteGenerationRequest,
@@ -28,7 +33,6 @@ export type ImageTransformDropzone = Pick<
     'getRootProps' | 'getInputProps' | 'isDragActive'
 >
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 type UseImageTransformOptions = {
     recentLimit?: number
@@ -77,7 +81,12 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
         const uploadedFile = acceptedFiles[0]
         if (!uploadedFile) return
 
-        setFile(await resizeImageForUpload(uploadedFile))
+        try {
+            setFile(await prepareImageUpload(uploadedFile))
+        } catch (error) {
+            toast.error(uploadErrorMessage(error))
+            return
+        }
         setCompletedGeneration(null)
     }, [])
 
@@ -85,13 +94,8 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
         const error = rejections[0]?.errors?.[0]
         if (!error) return
 
-        if (error.code === 'file-too-large') {
-            toast.error('File too large (max 5MB)')
-            return
-        }
-
         if (error.code === 'file-invalid-type') {
-            toast.error('Unsupported format. Use PNG or JPEG')
+            toast.error(UNSUPPORTED_IMAGE_MESSAGE)
             return
         }
 
@@ -101,12 +105,9 @@ export function useImageTransform(options: UseImageTransformOptions = {}) {
     const dropzone = useDropzone({
         onDrop,
         onDropRejected,
-        accept: {
-            'image/png': ['.png'],
-            'image/jpeg': ['.jpg', '.jpeg'],
-        },
+        accept: IMAGE_UPLOAD_ACCEPT,
+        validator: validateImageUploadSize,
         multiple: false,
-        maxSize: MAX_FILE_SIZE,
     })
 
     const handleTransform = useCallback(async () => {

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Upload, Sparkles, Loader2 } from 'lucide-react'
 import { DEFAULT_STYLE_COST, GENERATION_STYLES, getGenerationStyle } from '@/shared/config/generation-styles'
+import { PriceTag } from '@/shared/ui/price-tag'
 import type { ImageTransformDropzone, TransformStyle } from '../model/use-image-transform'
 
 type ImageTransformControlsProps = {
@@ -74,7 +75,7 @@ export function ImageTransformControls({
                                     : 'Click or drag image'}
                             </p>
                             <p className="text-sm text-muted-foreground mt-2">
-                                PNG, JPEG (max 5MB)
+                                PNG, JPEG (max 5MB) or DNG
                             </p>
                         </div>
                     </div>
@@ -108,7 +109,10 @@ export function ImageTransformControls({
                                     />
                                 </div>
                                 <div className="p-2">
-                                    <h4 className="text-sm font-semibold">{style.label}</h4>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <h4 className="text-sm font-semibold">{style.label}</h4>
+                                        <PriceTag cost={style.costCredits} className="text-muted-foreground" />
+                                    </div>
                                     <p className="mt-0.5 text-xs text-muted-foreground">
                                         {style.description}
                                     </p>
@@ -136,7 +140,8 @@ export function ImageTransformControls({
                 ) : (
                     <>
                         <Sparkles className="w-5 h-5 mr-2" />
-                        Transform Image · {cost} credits
+                        Transform Image
+                        <PriceTag cost={cost} className="ml-1" />
                     </>
                 )}
             </Button>

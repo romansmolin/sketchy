@@ -9,7 +9,7 @@ export interface ResizeImageOptions {
     skipIfUnderBytes?: number
 }
 
-const DEFAULTS: Required<ResizeImageOptions> = {
+export const RESIZE_DEFAULTS: Required<ResizeImageOptions> = {
     maxDimension: 1600,
     quality: 0.82,
     skipIfUnderBytes: 1.5 * 1024 * 1024,
@@ -26,7 +26,7 @@ const DEFAULTS: Required<ResizeImageOptions> = {
  * fails (unsupported API, decode error): never block an upload over this.
  */
 export async function resizeImageForUpload(file: File, options: ResizeImageOptions = {}): Promise<File> {
-    const { maxDimension, quality, skipIfUnderBytes } = { ...DEFAULTS, ...options }
+    const { maxDimension, quality, skipIfUnderBytes } = { ...RESIZE_DEFAULTS, ...options }
 
     if (file.size <= skipIfUnderBytes) return file
 

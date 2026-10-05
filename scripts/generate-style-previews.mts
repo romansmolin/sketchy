@@ -15,7 +15,7 @@ import { GoogleGenAI, type Part } from '@google/genai'
 import sharp from 'sharp'
 import { GENERATION_STYLES } from '../src/shared/config/generation-styles.ts'
 
-const MODEL = 'gemini-2.5-flash-image'
+const MODEL = 'gemini-3.1-flash-image-preview'
 const MAX_ATTEMPTS = 4
 const OUT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../public/style-previews')
 const BASE_CACHE_PATH = resolve(OUT_DIR, '.base-cache.png')
@@ -41,20 +41,22 @@ const firstImage = (parts: Part[]): { data: string; mimeType: string } | null =>
     }
 }
 
-async function generate(
-    label: string,
-    contents: unknown,
-): Promise<Buffer> {
+async function generate(label: string, contents: unknown): Promise<Buffer> {
     let lastReason = 'UNKNOWN'
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const response = await ai.models.generateContent({ model: MODEL, contents: contents as any })
+        const response = await ai.models.generateContent({
+            model: MODEL,
+            contents: contents as any,
+        })
         const candidate = response?.candidates?.[0]
         const image = firstImage(candidate?.content?.parts ?? [])
         if (image) return Buffer.from(image.data, 'base64')
 
         lastReason = candidate?.finishReason ?? 'UNKNOWN'
-        console.warn(`  ${label}: no image (finishReason=${lastReason}), attempt ${attempt}/${MAX_ATTEMPTS}`)
+        console.warn(
+            `  ${label}: no image (finishReason=${lastReason}), attempt ${attempt}/${MAX_ATTEMPTS}`,
+        )
         if (attempt < MAX_ATTEMPTS) await sleep(600 * attempt)
     }
     throw new Error(`${label}: gave up after ${MAX_ATTEMPTS} attempts (finishReason=${lastReason})`)

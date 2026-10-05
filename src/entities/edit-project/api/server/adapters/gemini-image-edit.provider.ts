@@ -17,7 +17,7 @@ export class GeminiImageEditProvider implements IImageEditProvider {
 
     constructor() {
         this.client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-        this.model = 'gemini-2.5-flash-image'
+        this.model = 'gemini-3.1-flash-image-preview'
     }
 
     async editImage(input: ImageEditInput): Promise<ImageEditResult> {

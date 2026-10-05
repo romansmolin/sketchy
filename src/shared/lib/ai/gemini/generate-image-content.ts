@@ -1,5 +1,8 @@
 import 'server-only'
 import { GenerateContentResponse, GoogleGenAI, Part } from '@google/genai'
+import { AppError } from '@/shared/errors/app-error'
+import { ErrorCode } from '@/shared/errors/error-codes'
+import { AI_FAILED_MESSAGE, callAiWithRetry } from './gemini-errors'
 
 /** Total attempts (initial + retries) for transient image-generation failures. */
 const MAX_ATTEMPTS = 3
@@ -64,8 +67,9 @@ export type GeminiImageOutput =
 
 /**
  * Sends image+prompt to a Gemini image model and returns the generated image,
- * retrying transient failures (e.g. IMAGE_OTHER) and failing fast on content
- * blocks. Shared by the style-transform service and the chat-edit provider.
+ * retrying transient failures (overload, IMAGE_OTHER) and failing fast on content
+ * blocks. Every error it throws is an AppError with a message fit for the user.
+ * Shared by the style-transform service and the chat-edit provider.
  */
 export async function generateImageContent(req: GeminiImageRequest): Promise<GeminiImageOutput> {
     const { client, model, prompt, images, logPrefix, allowTextResponse } = req
@@ -84,24 +88,19 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
     })
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        let response: GenerateContentResponse
-        try {
-            response = await client.models.generateContent({
-                model,
-                contents: [
-                    {
-                        role: 'user',
-                        parts: [...imageParts, { text: prompt }],
-                    },
-                ],
-            })
-        } catch (error) {
-            console.error(`${logPrefix} request threw`, {
-                attempt,
-                error: error instanceof Error ? error.message : error,
-            })
-            throw error
-        }
+        const response = await callAiWithRetry(
+            () =>
+                client.models.generateContent({
+                    model,
+                    contents: [
+                        {
+                            role: 'user',
+                            parts: [...imageParts, { text: prompt }],
+                        },
+                    ],
+                }),
+            logPrefix,
+        )
 
         const candidate = response?.candidates?.[0]
         const parts = candidate?.content?.parts ?? []
@@ -129,8 +128,10 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
                 safetyRatings: candidate?.safetyRatings,
                 promptBlockReason: response?.promptFeedback?.blockReason,
             })
-            throw new Error(
+            throw new AppError(
                 `Image was rejected by the AI content filters (${lastFinishReason}). Try a different photo.`,
+                ErrorCode.INVALID_INPUT,
+                400,
             )
         }
 
@@ -173,12 +174,8 @@ export async function generateImageContent(req: GeminiImageRequest): Promise<Gem
             lastResponse: summarizeResponse(response),
         })
 
-        throw new Error(
-            `Gemini did not return an image after ${MAX_ATTEMPTS} attempts ` +
-                `(finishReason: ${lastFinishReason}).` +
-                (textFallback ? ` Text response: ${textFallback}` : ''),
-        )
+        throw new AppError(AI_FAILED_MESSAGE, ErrorCode.AI_FAILED, 502)
     }
 
-    throw new Error(`Gemini image generation failed (finishReason: ${lastFinishReason}).`)
+    throw new AppError(AI_FAILED_MESSAGE, ErrorCode.AI_FAILED, 502)
 }

@@ -12,6 +12,7 @@ import {
     getGenerationStyle,
 } from '@/shared/config/generation-styles'
 import { applyStylePostProcess } from '@/shared/lib/ai/style-post-process'
+import { toAiError } from '@/shared/lib/ai/gemini/gemini-errors'
 
 export interface ProcessGenerationInput {
     userId: string
@@ -107,19 +108,19 @@ export class ProcessGenerationUseCase {
                 outputImageUrl: outputUrl,
             })
         } catch (error) {
-            const message =
-                error instanceof Error ? error.message : 'Image generation failed'
             console.error('[ProcessGenerationUseCase] generation failed', {
                 generationId: generation.id,
                 userId,
                 style,
-                message,
+                message: error instanceof Error ? error.message : error,
             })
+            // The gallery shows this message; never store a raw provider/infra error.
+            const userError = toAiError(error)
             await this.generationRepo.update(generation.id, {
                 status: 'failed',
-                errorMessage: message,
+                errorMessage: userError.message,
             })
-            throw error
+            throw userError
         }
 
         // 9. Deduct credits and log transaction

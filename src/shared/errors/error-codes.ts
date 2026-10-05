@@ -28,4 +28,8 @@ export enum ErrorCode {
   // Server errors (500)
   INTERNAL_ERROR = 'INTERNAL_ERROR',
   DATABASE_ERROR = 'DATABASE_ERROR',
+
+  // AI provider errors (502/503)
+  AI_FAILED = 'AI_FAILED',
+  AI_UNAVAILABLE = 'AI_UNAVAILABLE',
 }

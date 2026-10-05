@@ -1,33 +1,29 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCreditBalance } from '@/features/credit-balance'
-import { EditorSidebar, UploadDropzone } from '@/features/photo-editor'
+import { useRef } from 'react'
+import { initialPromptHref, NewChatComposer, SessionsPanel, SessionsToggle } from '@/features/photo-editor'
+import { EDIT_COST_CREDITS } from '@/shared/config/edit-pricing.config'
+import { PriceTag } from '@/widgets/tool-shell'
 
+/** AI Chat home: an empty chat (photo + request) with past sessions on the right. */
 export const EditorHomePage = () => {
     const router = useRouter()
-    const { balance } = useCreditBalance()
+    const openPickerRef = useRef<(() => void) | null>(null)
+    // On this page "New chat" means: attach the photo for the empty chat.
+    const onNewHere = () => openPickerRef.current?.()
 
     return (
-        <div className="flex min-h-screen">
-            <EditorSidebar balance={balance} />
-            <main className="flex flex-1 items-center justify-center p-8">
-                <div className="w-full max-w-xl space-y-8">
-                    <div className="space-y-2 text-center">
-                        <h1 className="text-3xl font-semibold text-balance">
-                            Edit photos by simply asking.
-                        </h1>
-                        <p className="text-neutral-400">
-                            Upload a photo, describe the change, and let AI edit it for you.
-                        </p>
-                    </div>
-                    <UploadDropzone onUploaded={(id) => router.push(`/editor/${id}`)} />
-                    <div className="text-center text-xs text-neutral-500">
-                        Try: “Remove the person in the background” · “Make the sky more
-                        dramatic” · “Make this look like golden hour”
-                    </div>
-                </div>
-            </main>
+        <div className="flex h-svh min-h-0 overflow-hidden md:h-[calc(100svh-1rem)]" data-testid="new-chat">
+            <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+                <SessionsToggle className="absolute top-3 right-3 z-10" onNewHere={onNewHere} />
+                <NewChatComposer
+                    onCreated={(projectId, prompt) => router.push(initialPromptHref(projectId, prompt))}
+                    openRef={openPickerRef}
+                    sendAdornment={(hasPrompt) => <PriceTag cost={hasPrompt ? EDIT_COST_CREDITS : 0} />}
+                />
+            </div>
+            <SessionsPanel onNewHere={onNewHere} />
         </div>
     )
 }

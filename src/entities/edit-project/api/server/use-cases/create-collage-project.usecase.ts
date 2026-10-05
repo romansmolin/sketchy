@@ -7,6 +7,7 @@ import { LocalStorage } from '@/shared/lib/storage/local-storage'
 import { ImageProcessor } from '@/shared/lib/storage/image-processor'
 import { AppError } from '@/shared/errors/app-error'
 import { ErrorCode } from '@/shared/errors/error-codes'
+import { toAiError } from '@/shared/lib/ai/gemini/gemini-errors'
 import {
     COLLAGE_COST_CREDITS,
     MIN_COLLAGE_IMAGES,
@@ -116,7 +117,7 @@ export class CreateCollageProjectUseCase {
             })
             // Nothing usable was produced: don't leave a stuck empty project.
             await this.repo.deleteProject(project.id)
-            throw error
+            throw toAiError(error)
         }
 
         try {

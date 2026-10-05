@@ -47,9 +47,15 @@ test.describe('Style picker', () => {
         page,
     }) => {
         const submit = page.locator('[data-testid="transform-submit"]')
-        await expect(submit).toContainText('credits')
+        await expect(submit.locator('[data-testid="price-tag"]')).toHaveAttribute('data-cost', /^[1-9]\d*$/)
 
         await page.locator('[data-testid="style-option-noir"]').click()
-        await expect(submit).toContainText('5 credits')
+        await expect(submit.locator('[data-testid="price-tag"]')).toHaveAttribute('data-cost', '5')
+    })
+
+    test('every style card shows its price', async ({ page }) => {
+        for (const id of EXPECTED_STYLE_IDS) {
+            await expect(page.locator(`[data-testid="style-option-${id}"] [data-testid="price-tag"]`)).toHaveAttribute('data-cost', /^[1-9]\d*$/)
+        }
     })
 })

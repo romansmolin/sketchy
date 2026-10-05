@@ -7,6 +7,7 @@ import { LocalStorage } from '@/shared/lib/storage/local-storage'
 import { AppError } from '@/shared/errors/app-error'
 import { ErrorCode } from '@/shared/errors/error-codes'
 import { EDIT_COST_CREDITS } from '@/shared/config/edit-pricing.config'
+import { toAiError } from '@/shared/lib/ai/gemini/gemini-errors'
 
 export interface ApplyEditInput {
     prompt: string
@@ -92,18 +93,19 @@ export class ApplyEditUseCase {
             })
             await this.repo.touchProject(projectId)
         } catch (error) {
-            const message = error instanceof Error ? error.message : 'Image edit failed'
             console.error('[ApplyEditUseCase] edit failed', {
                 projectId,
                 versionId: version.id,
                 userId,
-                message,
+                message: error instanceof Error ? error.message : error,
             })
+            // The chat shows this message; never store a raw provider/infra error.
+            const userError = toAiError(error)
             await this.repo.updateVersion(version.id, {
                 status: 'failed',
-                errorMessage: message,
+                errorMessage: userError.message,
             })
-            throw error
+            throw userError
         }
 
         // Deduct only after a delivered edit. A bookkeeping failure here must not

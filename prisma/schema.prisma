@@ -101,8 +101,11 @@ model edit_project {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user     user           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  versions edit_version[]
+  user         user                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions     edit_version[]
+  canvases     edit_project_canvas[]
+  redesignRuns canvas_redesign_run[]
+  seriesRuns   canvas_series_run[]
 
   @@index([userId, updatedAt(sort: Desc)])
   @@map("edit_project")
@@ -127,6 +130,68 @@ model edit_version {
 
   @@index([projectId, createdAt])
   @@map("edit_version")
+}
+
+// Application-owned canvas documents. A project has many; the primary one is the lowest
+// (position, createdAt). Each creative (format variant, template result) is its own row.
+model edit_project_canvas {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String   @default("Main")
+  position  Int      @default(0)
+  document  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project edit_project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, position])
+  @@map("edit_project_canvas")
+}
+
+// Paid AI redesign of a project canvas. (userId, requestId) makes a client retry
+// return the stored result instead of charging again.
+model canvas_redesign_run {
+  id           String           @id @default(cuid())
+  userId       String
+  projectId    String
+  requestId    String
+  status       GenerationStatus
+  instruction  String?
+  costCredits  Int
+  variants     Json?
+  errorMessage String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  project edit_project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, requestId])
+  @@index([projectId])
+  @@map("canvas_redesign_run")
+}
+
+// Paid creative series: one source image turned into canvases for several formats.
+// (userId, requestId) makes a client retry return the stored result instead of charging again.
+model canvas_series_run {
+  id           String           @id @default(cuid())
+  userId       String
+  projectId    String
+  requestId    String
+  status       GenerationStatus
+  presetIds    Json
+  templateId   String?
+  costCredits  Int
+  canvasIds    Json?
+  errorMessage String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  project edit_project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, requestId])
+  @@index([projectId])
+  @@map("canvas_series_run")
 }
 
 enum GenerationStatus {

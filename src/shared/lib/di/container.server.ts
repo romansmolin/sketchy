@@ -42,6 +42,27 @@ import { HandleReturnUseCase } from '@/entities/payment/api/server/use-cases/han
 import { HandlePaymentWebhookUseCase } from '@/entities/payment/api/server/use-cases/handle-payment-webhook.usecase'
 import { SecureProcessorReturnController } from '@/entities/payment/api/server/controller/secure-processor-return.controller'
 import { SecureProcessorWebhookController } from '@/entities/payment/api/server/controller/secure-processor-webhook.controller'
+import { ICanvasRepository } from '@/entities/canvas/api/server/interfaces/canvas-repository.interface'
+import { PrismaCanvasRepository } from '@/entities/canvas/api/server/repositories/prisma-canvas.repository'
+import { GetProjectCanvasUseCase } from '@/entities/canvas/api/server/use-cases/get-project-canvas.usecase'
+import { SaveProjectCanvasUseCase } from '@/entities/canvas/api/server/use-cases/save-project-canvas.usecase'
+import { IBackgroundRemovalProvider } from '@/entities/canvas/api/server/interfaces/background-removal-provider.interface'
+import { UnconfiguredBackgroundRemovalProvider } from '@/entities/canvas/api/server/adapters/unconfigured-background-removal.provider'
+import { ChargeCanvasHdExportUseCase } from '@/entities/canvas/api/server/use-cases/charge-canvas-hd-export.usecase'
+import { RemoveBackgroundUseCase } from '@/entities/canvas/api/server/use-cases/remove-background.usecase'
+import { ICanvasRedesignRunRepository } from '@/entities/canvas/api/server/interfaces/canvas-redesign-run-repository.interface'
+import { PrismaCanvasRedesignRunRepository } from '@/entities/canvas/api/server/repositories/prisma-canvas-redesign-run.repository'
+import { ICanvasRedesignProvider } from '@/entities/canvas/api/server/interfaces/canvas-redesign-provider.interface'
+import { GeminiCanvasRedesignProvider } from '@/entities/canvas/api/server/adapters/gemini-canvas-redesign.provider'
+import { RedesignCanvasUseCase } from '@/entities/canvas/api/server/use-cases/redesign-canvas.usecase'
+import { ListProjectCanvasesUseCase } from '@/entities/canvas/api/server/use-cases/list-project-canvases.usecase'
+import { CreateProjectCanvasUseCase } from '@/entities/canvas/api/server/use-cases/create-project-canvas.usecase'
+import { DeleteProjectCanvasUseCase } from '@/entities/canvas/api/server/use-cases/delete-project-canvas.usecase'
+import { GenerateCreativeSeriesUseCase } from '@/entities/canvas/api/server/use-cases/generate-creative-series.usecase'
+import { ICanvasSeriesRunRepository } from '@/entities/canvas/api/server/interfaces/canvas-series-run-repository.interface'
+import { PrismaCanvasSeriesRunRepository } from '@/entities/canvas/api/server/repositories/prisma-canvas-series-run.repository'
+import { ICanvasImageInspector } from '@/entities/canvas/api/server/interfaces/canvas-image-inspector.interface'
+import { SharpCanvasImageInspector } from '@/entities/canvas/api/server/adapters/sharp-canvas-image-inspector'
 
 /**
  * IoC container for server-side dependency injection
@@ -95,6 +116,30 @@ export function initializeContainer(): void {
     container.bind(HandlePaymentWebhookUseCase).toSelf()
     container.bind(SecureProcessorReturnController).toSelf()
     container.bind(SecureProcessorWebhookController).toSelf()
+
+    // Canvas entity bindings
+    container.bind<ICanvasRepository>('ICanvasRepository').to(PrismaCanvasRepository)
+    container.bind(GetProjectCanvasUseCase).toSelf()
+    container.bind(SaveProjectCanvasUseCase).toSelf()
+    // No background-removal provider is approved yet: fails closed with 503.
+    container
+        .bind<IBackgroundRemovalProvider>('IBackgroundRemovalProvider')
+        .to(UnconfiguredBackgroundRemovalProvider)
+    container.bind(ChargeCanvasHdExportUseCase).toSelf()
+    container.bind(RemoveBackgroundUseCase).toSelf()
+    container
+        .bind<ICanvasRedesignRunRepository>('ICanvasRedesignRunRepository')
+        .to(PrismaCanvasRedesignRunRepository)
+    container.bind<ICanvasRedesignProvider>('ICanvasRedesignProvider').to(GeminiCanvasRedesignProvider)
+    container.bind(RedesignCanvasUseCase).toSelf()
+    container.bind(ListProjectCanvasesUseCase).toSelf()
+    container.bind(CreateProjectCanvasUseCase).toSelf()
+    container.bind(DeleteProjectCanvasUseCase).toSelf()
+    container
+        .bind<ICanvasSeriesRunRepository>('ICanvasSeriesRunRepository')
+        .to(PrismaCanvasSeriesRunRepository)
+    container.bind<ICanvasImageInspector>('ICanvasImageInspector').to(SharpCanvasImageInspector)
+    container.bind(GenerateCreativeSeriesUseCase).toSelf()
 }
 
 // Initialize container on module load

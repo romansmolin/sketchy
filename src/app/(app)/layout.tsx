@@ -4,7 +4,7 @@ import { getSession } from '@/shared/lib/auth/get-session'
 import SidebarLayout from '@/widgets/sidebar/ui/sidebar'
 
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Anton, Geist, Geist_Mono } from 'next/font/google'
 import '../globals.css'
 import { Providers } from '../providers'
 
@@ -15,6 +15,14 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
     variable: '--font-geist-mono',
+    subsets: ['latin'],
+})
+
+// Canvas `display` font (thumbnails, memes). Only the CSS variable is exposed; the canvas renderer
+// resolves it (see features/canvas-editor/model/resolve-canvas-font.ts).
+const displayFont = Anton({
+    variable: '--font-display',
+    weight: '400',
     subsets: ['latin'],
 })
 
@@ -38,10 +46,12 @@ export default async function RootLayout({
 
     return (
         <html lang="en">
-            <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+            <body className={`${geistSans.variable} ${geistMono.variable} ${displayFont.variable} antialiased`}>
                 <Providers>
                     <SidebarLayout>
-                        <main className="container mx-auto p-4">{children}</main>
+                        {/* SidebarInset is already a flex column <main>. Page groups pick their own
+                            wrapper: (contained) centers content, the editor goes full-bleed. */}
+                        {children}
                     </SidebarLayout>
                 </Providers>
             </body>

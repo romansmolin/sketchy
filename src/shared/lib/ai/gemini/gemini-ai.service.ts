@@ -13,7 +13,7 @@ export class GaminiAiServie implements IGeminiAiService {
 
     constructor() {
         this.geminiAiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-        this.model = 'gemini-2.5-flash-image'
+        this.model = 'gemini-3.1-flash-image-preview'
     }
 
     async generateImage(input: {
