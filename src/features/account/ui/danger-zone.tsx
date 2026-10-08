@@ -67,8 +67,9 @@ export const DangerZone = ({ canDelete }: DangerZoneProps) => {
                 </Button>
             ) : (
                 <Alert data-testid="delete-account-unavailable">
-                    Accounts that sign in with Google can&apos;t be deleted here yet. Contact
-                    support to remove your account.
+                    Accounts that sign in with Google can&apos;t be deleted here yet. Email{' '}
+                    <a href="mailto:info@usesketch.net">info@usesketch.net</a> to remove your
+                    account.
                 </Alert>
             )}
 

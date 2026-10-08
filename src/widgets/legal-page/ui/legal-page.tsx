@@ -130,7 +130,11 @@ export function LegalPage({ title, lastUpdated, intro, sections }: LegalPageProp
                             })}
                         </ul>
                         <p className="mt-4 text-sm text-muted-foreground">
-                            Questions about this policy? Contact support.
+                            Questions about this policy? Email{' '}
+                            <a href="mailto:info@usesketch.net" className="underline">
+                                info@usesketch.net
+                            </a>
+                            .
                         </p>
                     </div>
                 </div>

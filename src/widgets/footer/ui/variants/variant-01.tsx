@@ -105,6 +105,14 @@ FooterProps) => {
                                 <li>LONDON</li>
                                 <li>ENGLAND</li>
                                 <li>EC1A 4AE</li>
+                                <li>
+                                    <a
+                                        className="font-medium hover:text-primary"
+                                        href="mailto:info@usesketch.net"
+                                    >
+                                        info@usesketch.net
+                                    </a>
+                                </li>
                             </ul>
                         </div>
                     </div>

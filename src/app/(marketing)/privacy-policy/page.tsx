@@ -292,8 +292,9 @@ const sections: LegalSection[] = [
                     the database records, but it does not currently sweep the image files out of
                     storage. If you want the image files themselves gone, delete your generations
                     and editor projects first, then delete your account. If you have already
-                    deleted your account and want the remaining files removed, contact us and we
-                    will remove them.
+                    deleted your account and want the remaining files removed, email{' '}
+                    <a href="mailto:info@usesketch.net">info@usesketch.net</a> and we will remove
+                    them.
                 </p>
             </>
         ),
@@ -337,8 +338,9 @@ const sections: LegalSection[] = [
                     </li>
                 </ul>
                 <p>
-                    To exercise any of these, contact us. We will not charge you for a reasonable
-                    request, and we will not make you give a reason.
+                    To exercise any of these, email{' '}
+                    <a href="mailto:info@usesketch.net">info@usesketch.net</a>. We will not charge
+                    you for a reasonable request, and we will not make you give a reason.
                 </p>
             </>
         ),
@@ -414,8 +416,8 @@ const sections: LegalSection[] = [
         body: (
             <p>
                 For anything in this policy, including a request to access or delete your data,
-                contact support. Our registered address is Suite 6038, 128 Aldersgate Street,
-                Barbican, London, England, EC1A 4AE.
+                email <a href="mailto:info@usesketch.net">info@usesketch.net</a>. Our registered
+                address is Suite 6038, 128 Aldersgate Street, Barbican, London, England, EC1A 4AE.
             </p>
         ),
     },

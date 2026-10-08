@@ -73,8 +73,9 @@ const sections: LegalSection[] = [
                 <p>
                     We do not refund individual generations for taste. If something is going wrong
                     consistently, for example a whole style is producing broken output, that is a
-                    fault and we do want to hear about it. Contact us with the generation and we
-                    will look at it and credit you back where it turns out to be our problem.
+                    fault and we do want to hear about it. Email{' '}
+                    <a href="mailto:info@usesketch.net">info@usesketch.net</a> with the generation
+                    and we will look at it and credit you back where it turns out to be our problem.
                 </p>
             </>
         ),
@@ -181,7 +182,9 @@ const sections: LegalSection[] = [
         title: 'How to request a refund',
         body: (
             <>
-                <p>Contact support and include:</p>
+                <p>
+                    Email <a href="mailto:info@usesketch.net">info@usesketch.net</a> and include:
+                </p>
                 <ul>
                     <li>the email address on your UseSketch account,</li>
                     <li>the date and amount of the payment,</li>
@@ -231,7 +234,8 @@ const sections: LegalSection[] = [
         title: 'Contact',
         body: (
             <p>
-                To ask about a payment or request a refund, contact support. Our registered address
+                To ask about a payment or request a refund, email{' '}
+                <a href="mailto:info@usesketch.net">info@usesketch.net</a>. Our registered address
                 is Suite 6038, 128 Aldersgate Street, Barbican, London, England, EC1A 4AE.
             </p>
         ),

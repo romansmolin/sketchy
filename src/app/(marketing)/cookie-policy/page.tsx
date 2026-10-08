@@ -198,7 +198,8 @@ const sections: LegalSection[] = [
                     Barbican, London, England, EC1A 4AE.
                 </p>
                 <p>
-                    Questions about this policy? Contact support. See also the{' '}
+                    Questions about this policy? Email{' '}
+                    <a href="mailto:info@usesketch.net">info@usesketch.net</a>. See also the{' '}
                     <a href="/privacy-policy">Privacy Policy</a>, which covers everything else we
                     hold about you.
                 </p>

@@ -372,8 +372,9 @@ const sections: LegalSection[] = [
         title: 'Contact',
         body: (
             <p>
-                For questions about these terms, contact support. Our registered address is Suite
-                6038, 128 Aldersgate Street, Barbican, London, England, EC1A 4AE.
+                For questions about these terms, email{' '}
+                <a href="mailto:info@usesketch.net">info@usesketch.net</a>. Our registered address
+                is Suite 6038, 128 Aldersgate Street, Barbican, London, England, EC1A 4AE.
             </p>
         ),
     },
