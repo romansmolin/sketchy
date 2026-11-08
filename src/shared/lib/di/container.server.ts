@@ -63,6 +63,10 @@ import { ICanvasSeriesRunRepository } from '@/entities/canvas/api/server/interfa
 import { PrismaCanvasSeriesRunRepository } from '@/entities/canvas/api/server/repositories/prisma-canvas-series-run.repository'
 import { ICanvasImageInspector } from '@/entities/canvas/api/server/interfaces/canvas-image-inspector.interface'
 import { SharpCanvasImageInspector } from '@/entities/canvas/api/server/adapters/sharp-canvas-image-inspector'
+import { IAdminRepository } from '@/entities/admin/api/server/interfaces/admin-repository.interface'
+import { PrismaAdminRepository } from '@/entities/admin/api/server/repositories/prisma-admin.repository'
+import { GetUserActivityUseCase } from '@/entities/admin/api/server/use-cases/get-user-activity.usecase'
+import { GenerateReceiptUseCase } from '@/entities/admin/api/server/use-cases/generate-receipt.usecase'
 
 /**
  * IoC container for server-side dependency injection
@@ -140,6 +144,11 @@ export function initializeContainer(): void {
         .to(PrismaCanvasSeriesRunRepository)
     container.bind<ICanvasImageInspector>('ICanvasImageInspector').to(SharpCanvasImageInspector)
     container.bind(GenerateCreativeSeriesUseCase).toSelf()
+
+    // Admin bindings
+    container.bind<IAdminRepository>('IAdminRepository').to(PrismaAdminRepository)
+    container.bind(GetUserActivityUseCase).toSelf()
+    container.bind(GenerateReceiptUseCase).toSelf()
 }
 
 // Initialize container on module load
