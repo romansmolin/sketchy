@@ -77,6 +77,23 @@ test.describe('Admin dashboard', () => {
         await expect(page.locator('[data-testid="admin-generate-receipt"]')).toHaveCount(1)
     })
 
+    test('downloads the report and receipt PDFs', async ({ page }) => {
+        const file = { contentType: 'application/pdf', base64: 'JVBERi0xLjc=' }
+        await page.route('**/api/admin/user-report', (route) => route.fulfill({ json: { file } }))
+        await page.route('**/api/admin/receipts', (route) =>
+            route.fulfill({ json: { receiptId: '04f368cf273d', file } }),
+        )
+        await searchCustomer(page)
+
+        const report = page.waitForEvent('download')
+        await page.locator('[data-testid="admin-generate-report"]').click()
+        expect((await report).suggestedFilename()).toBe('report-customer@example.com.pdf')
+
+        const receipt = page.waitForEvent('download')
+        await page.locator('[data-testid="admin-receipt-pdf"]').click()
+        expect((await receipt).suggestedFilename()).toBe('receipt-04f368cf273d.pdf')
+    })
+
     test('reports a successful receipt', async ({ page }) => {
         await page.route('**/api/admin/receipts', (route) =>
             route.fulfill({ json: { receiptId: '04f368cf273d', file: null } }),

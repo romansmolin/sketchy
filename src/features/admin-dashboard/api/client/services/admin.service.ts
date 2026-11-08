@@ -26,9 +26,11 @@ export type UserActivity = {
     purchases: AdminPurchase[]
 }
 
+export type GeneratedFile = { contentType: string; base64: string }
+
 export type GeneratedReceipt = {
     receiptId: string
-    file: { contentType: string; base64: string } | null
+    file: GeneratedFile | null
 }
 
 export async function getUserActivity(email: string): Promise<UserActivity> {
@@ -36,7 +38,18 @@ export async function getUserActivity(email: string): Promise<UserActivity> {
     return response.data
 }
 
-export async function generateReceipt(paymentTokenId: string): Promise<GeneratedReceipt> {
-    const response = await apiClient.post<GeneratedReceipt>('/api/admin/receipts', { paymentTokenId })
+export async function generateReceipt(
+    paymentTokenId: string,
+    format: 'api' | 'pdf' = 'api',
+): Promise<GeneratedReceipt> {
+    const response = await apiClient.post<GeneratedReceipt>('/api/admin/receipts', {
+        paymentTokenId,
+        format,
+    })
     return response.data
+}
+
+export async function generateUserReport(email: string): Promise<GeneratedFile> {
+    const response = await apiClient.post<{ file: GeneratedFile }>('/api/admin/user-report', { email })
+    return response.data.file
 }

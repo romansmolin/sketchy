@@ -3,6 +3,7 @@ import crypto from 'node:crypto'
 import { AppError } from '@/shared/errors/app-error'
 import { ErrorCode } from '@/shared/errors/error-codes'
 import type { IAdminRepository } from '../interfaces/admin-repository.interface'
+import { renderReceiptPdf } from '../lib/render-admin-pdf'
 
 export const RECEIPT_API_URL = 'https://www.sharpixai.com/api/generate-receipt'
 const RECEIPT_API_TIMEOUT_MS = 15_000
@@ -19,7 +20,7 @@ const formatReceiptDate = (date: Date) => {
 export class GenerateReceiptUseCase {
     constructor(@inject('IAdminRepository') private adminRepo: IAdminRepository) {}
 
-    async execute(paymentTokenId: string) {
+    private async loadPaidPurchase(paymentTokenId: string) {
         const purchase = await this.adminRepo.findPurchaseForReceipt(paymentTokenId)
         if (!purchase) throw AppError.notFoundError('Purchase not found')
 
@@ -41,6 +42,20 @@ export class GenerateReceiptUseCase {
             amount: purchase.amountCents,
             currency: purchase.currency,
         }
+
+        return { payload, amountCents: purchase.amountCents }
+    }
+
+    /** Builds the PDF locally from the same data as the API receipt, without an external call. */
+    async createPdf(paymentTokenId: string) {
+        const { payload, amountCents } = await this.loadPaidPurchase(paymentTokenId)
+        const base64 = await renderReceiptPdf({ ...payload, amountCents })
+
+        return { receiptId: payload.receiptId, file: { contentType: 'application/pdf', base64 } }
+    }
+
+    async execute(paymentTokenId: string) {
+        const { payload } = await this.loadPaidPurchase(paymentTokenId)
 
         let response: Response
         try {

@@ -2,6 +2,7 @@ import { inject, injectable } from 'inversify'
 import { AppError } from '@/shared/errors/app-error'
 import { groupGenerationsIntoBatches } from '../../../model/group-generations'
 import type { IAdminRepository } from '../interfaces/admin-repository.interface'
+import { renderUserReportPdf } from '../lib/render-admin-pdf'
 
 @injectable()
 export class GetUserActivityUseCase {
@@ -16,5 +17,10 @@ export class GetUserActivityUseCase {
             batches: groupGenerationsIntoBatches(activity.generations),
             purchases: activity.purchases,
         }
+    }
+
+    async createReportPdf(email: string) {
+        const base64 = await renderUserReportPdf(await this.execute(email))
+        return { file: { contentType: 'application/pdf', base64 } }
     }
 }

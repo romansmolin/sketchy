@@ -15,6 +15,10 @@ export const POST = asyncHandler(async (req: NextRequest) => {
     const dto = generateReceiptSchema.safeParse(await req.json().catch(() => null))
     if (!dto.success) throw AppError.validationError('paymentTokenId is required')
 
-    const receipt = await container.get(GenerateReceiptUseCase).execute(dto.data.paymentTokenId)
+    const useCase = container.get(GenerateReceiptUseCase)
+    const receipt =
+        dto.data.format === 'pdf'
+            ? await useCase.createPdf(dto.data.paymentTokenId)
+            : await useCase.execute(dto.data.paymentTokenId)
     return NextResponse.json(receipt)
 })

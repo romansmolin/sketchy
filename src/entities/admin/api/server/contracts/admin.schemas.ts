@@ -6,4 +6,5 @@ export const getUserActivitySchema = z.object({
 
 export const generateReceiptSchema = z.object({
     paymentTokenId: z.string().min(1),
+    format: z.enum(['api', 'pdf']).default('api'),
 })

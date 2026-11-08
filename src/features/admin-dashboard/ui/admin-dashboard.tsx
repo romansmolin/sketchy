@@ -11,9 +11,10 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import {
     generateReceipt,
+    generateUserReport,
     getUserActivity,
     type AdminPurchase,
-    type GeneratedReceipt,
+    type GeneratedFile,
     type UserActivity,
 } from '../api/client/services/admin.service'
 
@@ -25,11 +26,10 @@ const formatDateTime = (value: string) => new Date(value).toLocaleString()
 const formatMoney = ({ amountCents, currency }: AdminPurchase) =>
     new Intl.NumberFormat('en-IE', { style: 'currency', currency }).format(amountCents / 100)
 
-const downloadReceipt = ({ receiptId, file }: GeneratedReceipt) => {
-    if (!file) return
+const downloadFile = (file: GeneratedFile, name: string) => {
     const link = document.createElement('a')
     link.href = `data:${file.contentType};base64,${file.base64}`
-    link.download = `receipt-${receiptId}${file.contentType.includes('pdf') ? '.pdf' : ''}`
+    link.download = `${name}${file.contentType.includes('pdf') ? '.pdf' : ''}`
     link.click()
 }
 
@@ -37,7 +37,7 @@ export const AdminDashboard = () => {
     const [email, setEmail] = useState('')
     const [activity, setActivity] = useState<UserActivity | null>(null)
     const [isSearching, setIsSearching] = useState(false)
-    const [receiptPaymentId, setReceiptPaymentId] = useState<string | null>(null)
+    const [pendingAction, setPendingAction] = useState<string | null>(null)
 
     const handleSearch = async (event: FormEvent) => {
         event.preventDefault()
@@ -52,18 +52,29 @@ export const AdminDashboard = () => {
         }
     }
 
-    const handleGenerateReceipt = async (paymentTokenId: string) => {
-        setReceiptPaymentId(paymentTokenId)
+    const runAction = async (key: string, action: () => Promise<void>) => {
+        setPendingAction(key)
         try {
-            const receipt = await generateReceipt(paymentTokenId)
-            downloadReceipt(receipt)
-            toast.success(`Receipt ${receipt.receiptId} generated`)
+            await action()
         } catch (error) {
             toast.error(getErrorMessage(error))
         } finally {
-            setReceiptPaymentId(null)
+            setPendingAction(null)
         }
     }
+
+    const handleGenerateReceipt = (paymentTokenId: string, format: 'api' | 'pdf') =>
+        runAction(`${format}:${paymentTokenId}`, async () => {
+            const receipt = await generateReceipt(paymentTokenId, format)
+            if (receipt.file) downloadFile(receipt.file, `receipt-${receipt.receiptId}`)
+            toast.success(`Receipt ${receipt.receiptId} generated`)
+        })
+
+    const handleGenerateReport = (userEmail: string) =>
+        runAction('report', async () => {
+            downloadFile(await generateUserReport(userEmail), `report-${userEmail}`)
+            toast.success('Report generated')
+        })
 
     return (
         <div className="space-y-6">
@@ -96,6 +107,17 @@ export const AdminDashboard = () => {
                                 Balance: {formatCredits(activity.user.balance)} credits · Joined{' '}
                                 {formatDateTime(activity.user.createdAt)}
                             </p>
+                        }
+                        cardFooter={
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                data-testid="admin-generate-report"
+                                disabled={pendingAction !== null}
+                                onClick={() => handleGenerateReport(activity.user.email)}
+                            >
+                                {pendingAction === 'report' ? 'Generating…' : 'Generate report'}
+                            </Button>
                         }
                     />
 
@@ -158,17 +180,30 @@ export const AdminDashboard = () => {
                                                 </p>
                                             </div>
                                             {purchase.status === 'SUCCESSFUL' && (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    data-testid="admin-generate-receipt"
-                                                    disabled={receiptPaymentId !== null}
-                                                    onClick={() => handleGenerateReceipt(purchase.id)}
-                                                >
-                                                    {receiptPaymentId === purchase.id
-                                                        ? 'Generating…'
-                                                        : 'Generate receipt'}
-                                                </Button>
+                                                <div className="flex gap-2">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        data-testid="admin-generate-receipt"
+                                                        disabled={pendingAction !== null}
+                                                        onClick={() => handleGenerateReceipt(purchase.id, 'api')}
+                                                    >
+                                                        {pendingAction === `api:${purchase.id}`
+                                                            ? 'Generating…'
+                                                            : 'Generate receipt'}
+                                                    </Button>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        data-testid="admin-receipt-pdf"
+                                                        disabled={pendingAction !== null}
+                                                        onClick={() => handleGenerateReceipt(purchase.id, 'pdf')}
+                                                    >
+                                                        {pendingAction === `pdf:${purchase.id}`
+                                                            ? 'Generating…'
+                                                            : 'Receipt PDF'}
+                                                    </Button>
+                                                </div>
                                             )}
                                         </li>
                                     ))}

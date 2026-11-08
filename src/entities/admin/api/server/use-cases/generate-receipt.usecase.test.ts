@@ -92,6 +92,20 @@ describe('GenerateReceiptUseCase', () => {
         expect(fetchMock).not.toHaveBeenCalled()
     })
 
+    it('builds a PDF for a paid purchase without calling the API', async () => {
+        const result = await useCase.createPdf('payment-1')
+
+        expect(result.file.contentType).toBe('application/pdf')
+        expect(Buffer.from(result.file.base64, 'base64').subarray(0, 4).toString()).toBe('%PDF')
+        expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('refuses a PDF for an unpaid purchase', async () => {
+        findPurchase.mockResolvedValueOnce({ ...PURCHASE, paymentStatus: 'FAILED' })
+
+        await expect(useCase.createPdf('payment-1')).rejects.toMatchObject({ code: ErrorCode.CONFLICT })
+    })
+
     it('maps an API error response to 502', async () => {
         fetchMock.mockResolvedValueOnce(new Response('nope', { status: 500 }))
 
