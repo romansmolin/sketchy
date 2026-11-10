@@ -107,7 +107,7 @@ export async function renderDemoReportPdf(input: DemoReportInput): Promise<strin
     newPage()
 
     if (input.activity) {
-        const total = input.activity.at(-1)?.totalSpent ?? 0
+        const total = input.activity[0]?.totalSpent ?? 0
         section('Generation activity', [
             ['Generations', String(input.activity.length)],
             ['Tokens spent', String(total)],
@@ -116,14 +116,12 @@ export async function renderDemoReportPdf(input: DemoReportInput): Promise<strin
         table(
             [
                 { header: '#', width: 30 },
-                { header: 'Date', width: 62 },
-                { header: 'Time', width: 40 },
-                { header: 'Type', width: 140 },
-                { header: 'Tokens', width: 40, align: 'right' },
-                { header: 'Amount', width: 42, align: 'right' },
-                { header: 'Currency', width: 45, align: 'right' },
-                { header: 'Status', width: 50, align: 'right' },
-                { header: 'Total spent', width: 66, align: 'right' },
+                { header: 'Date', width: 75 },
+                { header: 'Time', width: 50 },
+                { header: 'Type', width: 170 },
+                { header: 'Tokens', width: 50, align: 'right' },
+                { header: 'Status', width: 60, align: 'right' },
+                { header: 'Total spent', width: 80, align: 'right' },
             ],
             input.activity.map((r) => [
                 String(r.index),
@@ -131,8 +129,6 @@ export async function renderDemoReportPdf(input: DemoReportInput): Promise<strin
                 r.time,
                 r.type,
                 String(r.tokens),
-                (r.amountCents / 100).toFixed(2),
-                r.currency,
                 r.status,
                 String(r.totalSpent),
             ]),
@@ -140,13 +136,15 @@ export async function renderDemoReportPdf(input: DemoReportInput): Promise<strin
     }
 
     if (input.payments) {
-        const cents = input.payments.reduce((sum, r) => sum + r.amountCents, 0)
-        const currency = input.payments[0]?.currency ?? 'EUR'
-        section('Payment history', [
+        const currencies = new Set(input.payments.map((row) => row.currency))
+        const stats: [string, string][] = [
             ['Payments', String(input.payments.length)],
             ['Tokens', String(input.payments.reduce((sum, r) => sum + r.tokens, 0))],
-            ['Total', money(cents, currency)],
-        ])
+        ]
+        if (currencies.size === 1) {
+            stats.push(['Total', money(input.payments.reduce((sum, row) => sum + row.amountCents, 0), input.payments[0].currency)])
+        }
+        section('Payment history', stats)
         table(
             [
                 { header: 'ID', width: 190 },

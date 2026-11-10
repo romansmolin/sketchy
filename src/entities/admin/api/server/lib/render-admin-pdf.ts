@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib'
 import { getGenerationStyle } from '@/shared/config/generation-styles'
 import type { GenerationBatch } from '../../../model/group-generations'
 import type { AdminPurchase, AdminUserActivity } from '../interfaces/admin-repository.interface'
@@ -53,18 +53,52 @@ export type ReceiptPdfInput = {
 }
 
 export async function renderReceiptPdf(receipt: ReceiptPdfInput): Promise<string> {
-    const writer = await createPdfWriter()
+    const pdf = await PDFDocument.create()
+    const regular = await pdf.embedFont(StandardFonts.Helvetica)
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
+    const page = pdf.addPage(A4)
+    const purple = rgb(0.357, 0.129, 0.714)
+    const primary = rgb(0.655, 0.545, 0.98)
+    const surface = rgb(0.953, 0.91, 1)
+    const border = rgb(0.914, 0.847, 0.992)
+    const dark = rgb(0.216, 0.255, 0.318)
+    const muted = rgb(0.42, 0.447, 0.502)
+    const white = rgb(1, 1, 1)
+    const width = A4[0] - MARGIN * 2
+    const text = (value: string, x: number, y: number, size: number, font: PDFFont, color = dark, maxWidth?: number) => {
+        const safe = toPdfText(value)
+        const fitted = maxWidth ? Math.min(size, size * maxWidth / Math.max(font.widthOfTextAtSize(safe, size), 1)) : size
+        page.drawText(safe, { x, y, size: fitted, font, color })
+    }
 
-    writer.title('Receipt')
-    writer.line(`Receipt number: ${receipt.receiptId}`)
-    writer.line(`Date: ${receipt.date}`)
-    writer.line(`Customer: ${receipt.email}`)
-    writer.section('Purchase')
-    writer.line(receipt.description)
-    writer.line(`Tokens: ${receipt.tokens}`)
-    writer.line(`Total: ${formatMoney(receipt.amountCents, receipt.currency)}`)
+    page.drawRectangle({ x: 0, y: A4[1] - 130, width: A4[0], height: 130, color: primary })
+    text('usesketch.net', MARGIN, A4[1] - 53, 20, bold, white)
+    text('Receipt', MARGIN, A4[1] - 94, 26, bold, white)
 
-    return writer.save()
+    text('RECEIPT NUMBER', MARGIN, 670, 9, bold, muted)
+    text(receipt.receiptId, MARGIN, 648, 12, bold, dark, 250)
+    text('DATE', 390, 670, 9, bold, muted)
+    text(receipt.date, 390, 648, 12, bold)
+    page.drawLine({ start: { x: MARGIN, y: 622 }, end: { x: A4[0] - MARGIN, y: 622 }, thickness: 1, color: border })
+
+    text('CUSTOMER', MARGIN, 591, 9, bold, muted)
+    text(receipt.email, MARGIN, 567, 13, bold, dark, width)
+    text('PURCHASE DETAILS', MARGIN, 515, 10, bold, purple)
+
+    page.drawRectangle({ x: MARGIN, y: 405, width, height: 88, color: surface, borderColor: border, borderWidth: 1 })
+    text('Description', MARGIN + 16, 467, 9, regular, muted)
+    text(receipt.description, MARGIN + 16, 443, 12, bold, dark, width - 32)
+    text(`Tokens: ${receipt.tokens}`, MARGIN + 16, 421, 10, regular)
+
+    text('Total', MARGIN, 361, 12, bold, dark)
+    const total = formatMoney(receipt.amountCents, receipt.currency)
+    const totalSize = 21
+    const totalWidth = bold.widthOfTextAtSize(total, totalSize)
+    text(total, A4[0] - MARGIN - totalWidth, 357, totalSize, bold, purple)
+    page.drawLine({ start: { x: MARGIN, y: 335 }, end: { x: A4[0] - MARGIN, y: 335 }, thickness: 1, color: border })
+    text('usesketch.net', MARGIN, 48, 9, regular, muted)
+
+    return pdf.saveAsBase64()
 }
 
 export type UserReportInput = {

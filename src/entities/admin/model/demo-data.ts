@@ -40,7 +40,7 @@ export type DemoPaymentRow = {
     tokens: number
     amountCents: number
     currency: string
-    status: 'Successful'
+    status: string
 }
 
 type GenerationKind = { label: string; cost: number }
@@ -143,7 +143,7 @@ export function generateDemoActivity(
             status: 'Successful' as const,
             totalSpent,
         }
-    })
+    }).reverse()
 }
 
 export const MAX_DEMO_PAYMENT_ROWS = 100

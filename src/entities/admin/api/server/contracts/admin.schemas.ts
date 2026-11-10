@@ -10,6 +10,20 @@ export const generateReceiptSchema = z.object({
     format: z.enum(['api', 'pdf']).default('api'),
 })
 
+export const generateReceiptPdfSchema = z.object({
+    receiptId: z.string().trim().min(1).max(80),
+    email: z.string().trim().email().max(80),
+    date: z.string().regex(/^\d{2}\.\d{2}\.\d{4}$/).refine((value) => {
+        const [day, month, year] = value.split('.').map(Number)
+        const date = new Date(Date.UTC(year, month - 1, day))
+        return year >= 100 && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    }),
+    tokens: z.number().int().positive().safe(),
+    description: z.string().trim().min(1).max(100),
+    amount: z.number().int().nonnegative().safe(),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+})
+
 const short = z.string().max(80)
 
 const demoActivityRowSchema = z.object({
@@ -30,10 +44,10 @@ const demoPaymentRowSchema = z.object({
     tokens: z.number().int().positive(),
     amountCents: z.number().int().positive(),
     currency: z.string().length(3),
-    status: z.literal('Successful'),
+    status: z.string().trim().min(1).max(80),
 })
 
-/** Rows are produced by the demo generators; the server only renders them. */
+/** The server renders the submitted activity and payment rows. */
 export const createDemoReportSchema = z
     .object({
         email: z.string().trim().email().max(254),

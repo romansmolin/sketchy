@@ -6,12 +6,22 @@ describe('generateDemoActivity', () => {
         const rows = generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-10', tokens: 250 })
 
         expect(rows.reduce((sum, row) => sum + row.tokens, 0)).toBe(250)
-        expect(rows.at(-1)?.totalSpent).toBe(250)
+        expect(rows[0]?.totalSpent).toBe(250)
         expect(rows.every((row) => row.amountCents === row.tokens * 2 && row.currency === 'EUR')).toBe(true)
         expect(rows.every((row) => row.status === 'Successful')).toBe(true)
         expect(rows.every((row) => row.date >= '2026-03-01' && row.date <= '2026-03-10')).toBe(true)
-        expect(rows.map((row) => row.date)).toEqual([...rows.map((row) => row.date)].sort())
-        rows.forEach((row, i) => expect(row.index).toBe(i + 1))
+        const timestamps = rows.map((row) => `${row.date} ${row.time}`)
+        expect(timestamps).toEqual([...timestamps].sort().reverse())
+        rows.forEach((row, i) => expect(row.index).toBe(rows.length - i))
+    })
+
+    it('orders generations from the same day by time, newest first', () => {
+        const rows = generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-01', tokens: 250 }, () => 0.5)
+
+        expect(rows.length).toBeGreaterThan(1)
+        expect(rows.map((row) => row.time)).toEqual(rows.map((row) => row.time).sort().reverse())
+        expect(rows[0].totalSpent).toBe(250)
+        expect(rows.at(-1)?.totalSpent).toBe(rows.at(-1)?.tokens)
     })
 
     it('rejects an inverted range and token totals no price combination can reach', () => {
