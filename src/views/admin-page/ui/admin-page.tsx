@@ -1,3 +1,3 @@
-import { AdminDashboard } from '@/features/admin-dashboard'
+import { DemoGenerator } from '@/features/admin-demo'
 
-export const AdminPage = () => <AdminDashboard />
+export const AdminPage = () => <DemoGenerator />

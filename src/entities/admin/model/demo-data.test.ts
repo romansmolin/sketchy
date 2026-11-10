@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { generateDemoActivity, generateDemoPayments, maxDemoLastDate } from './demo-data'
+
+describe('generateDemoActivity', () => {
+    it('spends exactly the requested tokens, inside the date range, with a running total', () => {
+        const rows = generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-10', tokens: 250 })
+
+        expect(rows.reduce((sum, row) => sum + row.tokens, 0)).toBe(250)
+        expect(rows.at(-1)?.totalSpent).toBe(250)
+        expect(rows.every((row) => row.amountCents === row.tokens * 2 && row.currency === 'EUR')).toBe(true)
+        expect(rows.every((row) => row.status === 'Successful')).toBe(true)
+        expect(rows.every((row) => row.date >= '2026-03-01' && row.date <= '2026-03-10')).toBe(true)
+        expect(rows.map((row) => row.date)).toEqual([...rows.map((row) => row.date)].sort())
+        rows.forEach((row, i) => expect(row.index).toBe(i + 1))
+    })
+
+    it('rejects an inverted range and token totals no price combination can reach', () => {
+        expect(() =>
+            generateDemoActivity({ firstDate: '2026-03-10', lastDate: '2026-03-01', tokens: 50 }),
+        ).toThrow('Last date')
+        expect(() =>
+            generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-02', tokens: 1 }),
+        ).toThrow('Tokens spend')
+        expect(() =>
+            generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-02', tokens: 1_000_000 }),
+        ).toThrow('up to')
+    })
+})
+
+describe('generateDemoPayments', () => {
+    it('prices every row at the site rate and gives each a unique demo id', () => {
+        const rows = generateDemoPayments(5, '2026-03-01', '2026-03-31')
+
+        expect(rows).toHaveLength(5)
+        expect(rows.every((row) => row.amountCents === row.tokens * 2)).toBe(true)
+        expect(new Set(rows.map((row) => row.id)).size).toBe(5)
+        expect(rows.every((row) => row.id.startsWith('demo_') && row.status === 'Successful')).toBe(true)
+    })
+
+    it('rejects an out-of-range row count', () => {
+        expect(() => generateDemoPayments(0, '2026-03-01', '2026-03-31')).toThrow('Rows count')
+    })
+})
+
+describe('six-month limit', () => {
+    it('allows exactly six calendar months and rejects anything longer', () => {
+        expect(maxDemoLastDate('2026-03-15')).toBe('2026-09-15')
+        expect(maxDemoLastDate('2026-08-31')).toBe('2027-02-28')
+
+        expect(generateDemoActivity({ firstDate: '2026-03-15', lastDate: '2026-09-15', tokens: 100 })).not.toHaveLength(0)
+        expect(() =>
+            generateDemoActivity({ firstDate: '2026-03-15', lastDate: '2026-09-16', tokens: 100 }),
+        ).toThrow('6 months')
+        expect(() => generateDemoPayments(3, '2026-03-15', '2027-03-15')).toThrow('6 months')
+    })
+})

@@ -67,6 +67,9 @@ import { IAdminRepository } from '@/entities/admin/api/server/interfaces/admin-r
 import { PrismaAdminRepository } from '@/entities/admin/api/server/repositories/prisma-admin.repository'
 import { GetUserActivityUseCase } from '@/entities/admin/api/server/use-cases/get-user-activity.usecase'
 import { GenerateReceiptUseCase } from '@/entities/admin/api/server/use-cases/generate-receipt.usecase'
+import { IDemoReportRepository } from '@/entities/admin/api/server/interfaces/demo-report-repository.interface'
+import { PrismaDemoReportRepository } from '@/entities/admin/api/server/repositories/prisma-demo-report.repository'
+import { DemoReportUseCase } from '@/entities/admin/api/server/use-cases/demo-report.usecase'
 
 /**
  * IoC container for server-side dependency injection
@@ -149,6 +152,8 @@ export function initializeContainer(): void {
     container.bind<IAdminRepository>('IAdminRepository').to(PrismaAdminRepository)
     container.bind(GetUserActivityUseCase).toSelf()
     container.bind(GenerateReceiptUseCase).toSelf()
+    container.bind<IDemoReportRepository>('IDemoReportRepository').to(PrismaDemoReportRepository)
+    container.bind(DemoReportUseCase).toSelf()
 }
 
 // Initialize container on module load

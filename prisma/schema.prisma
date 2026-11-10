@@ -194,6 +194,21 @@ model canvas_series_run {
   @@map("canvas_series_run")
 }
 
+// Admin demo report: the PDF is rendered after the POST returns and the client polls for it.
+// shortcut: finished rows are never purged, add a cleanup job if the table grows.
+model demo_report_job {
+  id           String           @id @default(cuid())
+  userId       String
+  status       GenerationStatus
+  fileBase64   String?
+  errorMessage String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([userId])
+  @@map("demo_report_job")
+}
+
 enum GenerationStatus {
   processing
   completed
