@@ -28,13 +28,13 @@ describe('generateDemoActivity', () => {
 })
 
 describe('generateDemoPayments', () => {
-    it('prices every row at the site rate and gives each a unique demo id', () => {
+    it('prices every row at the site rate and gives each a unique generated id', () => {
         const rows = generateDemoPayments(5, '2026-03-01', '2026-03-31')
 
         expect(rows).toHaveLength(5)
         expect(rows.every((row) => row.amountCents === row.tokens * 2)).toBe(true)
         expect(new Set(rows.map((row) => row.id)).size).toBe(5)
-        expect(rows.every((row) => row.id.startsWith('demo_') && row.status === 'Successful')).toBe(true)
+        expect(rows.every((row) => row.id.startsWith('gen_') && row.status === 'Successful')).toBe(true)
     })
 
     it('rejects an out-of-range row count', () => {

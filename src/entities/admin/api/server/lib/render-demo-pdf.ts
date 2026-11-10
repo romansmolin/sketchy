@@ -1,5 +1,5 @@
-import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
-import { DEMO_MARK, type DemoActivityRow, type DemoPaymentRow } from '../../../model/demo-data'
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
+import type { DemoActivityRow, DemoPaymentRow } from '../../../model/demo-data'
 
 export type DemoReportInput = {
     email: string
@@ -46,21 +46,11 @@ export async function renderDemoReportPdf(input: DemoReportInput): Promise<strin
         page = pdf.addPage(A4)
         page.drawRectangle({ x: 0, y: A4[1] - HEADER_H, width: A4[0], height: HEADER_H, color: PRIMARY })
         text('usesketch.net', MARGIN, A4[1] - 38, 22, bold, WHITE)
-        text('Demo activity report', MARGIN, A4[1] - 60, 11, regular, WHITE)
+        text('Activity report', MARGIN, A4[1] - 60, 11, regular, WHITE)
         text(input.email, A4[0] - MARGIN, A4[1] - 38, 11, bold, WHITE, 'right')
         text(input.period, A4[0] - MARGIN, A4[1] - 60, 10, regular, WHITE, 'right')
 
-        page.drawText(DEMO_MARK, {
-            x: 120,
-            y: 260,
-            size: 44,
-            font: bold,
-            color: DEEP,
-            opacity: 0.1,
-            rotate: degrees(40),
-        })
         page.drawRectangle({ x: 0, y: 0, width: A4[0], height: FOOTER_H - 10, color: SURFACE })
-        text(`${DEMO_MARK} - not a real record. Generated for product demonstration only.`, MARGIN, 14, 8, bold, DEEP)
         y = A4[1] - HEADER_H - 30
     }
 

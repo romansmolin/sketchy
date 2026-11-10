@@ -8,15 +8,14 @@ import { DemoReportUseCase } from '@/entities/admin/api/server/use-cases/demo-re
 
 /**
  * POST /api/admin/demo-report - starts rendering the demo PDF and returns the job id at once.
- * Open to any signed-in user (it only renders caller-supplied sample rows, always marked
- * as demo data); poll GET /api/admin/demo-report/[id] for the result.
+ * Open to any signed-in user; poll GET /api/admin/demo-report/[id] for the result.
  */
 export const POST = asyncHandler(async (req: NextRequest) => {
     const session = await getSession()
     if (!session?.user?.id) throw AppError.authenticationError()
 
     const dto = createDemoReportSchema.safeParse(await req.json().catch(() => null))
-    if (!dto.success) throw AppError.validationError('Invalid demo report data')
+    if (!dto.success) throw AppError.validationError('Invalid report data')
 
     const useCase = container.get(DemoReportUseCase)
     const id = await useCase.create(session.user.id)

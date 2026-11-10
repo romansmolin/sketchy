@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { toast } from 'sonner'
 import {
-    DEMO_MARK,
     MAX_DEMO_PAYMENT_ROWS,
     generateDemoActivity,
     generateDemoPayments,
@@ -89,7 +88,7 @@ export const DemoGenerator = () => {
             )
             const link = document.createElement('a')
             link.href = `data:application/pdf;base64,${base64}`
-            link.download = 'demo-report.pdf'
+            link.download = 'report.pdf'
             link.click()
         } catch (error) {
             if (!controller.signal.aborted) toast.error(errorMessage(error))
@@ -102,10 +101,10 @@ export const DemoGenerator = () => {
         <section className="space-y-6" data-testid="demo-generator">
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-xl">Demo report</CardTitle>
+                    <CardTitle className="text-xl">Report</CardTitle>
                     <CardDescription>
                         Spreads the token spend and payments evenly over a period of up to 6 months, priced from the
-                        live price list. Every page is marked “{DEMO_MARK}”.
+                        live price list.
                     </CardDescription>
                     <CardAction>
                         <Button
@@ -232,7 +231,7 @@ export const DemoGenerator = () => {
                             Payment History — <span className="text-primary">{payments.length} records</span>
                         </CardTitle>
                         <CardDescription>
-                            Payment transactions linked to this account · {DEMO_MARK}
+                            Payment transactions linked to this account
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="overflow-x-auto">

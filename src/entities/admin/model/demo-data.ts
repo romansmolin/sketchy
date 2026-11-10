@@ -10,10 +10,9 @@ import { CENTS_PER_CREDIT, CREDIT_CURRENCY, PRESET_CREDITS } from '@/shared/conf
 
 /**
  * Sample data for product demos. Everything here is generated in the browser from the
- * real price lists and is always rendered with a "SAMPLE / DEMO DATA" mark.
+ * real price lists.
  */
 
-export const DEMO_MARK = 'SAMPLE / DEMO DATA'
 
 /** Bounds keep generation and PDF rendering cheap. */
 export const MAX_DEMO_TOKENS = 50000
@@ -151,9 +150,9 @@ export const MAX_DEMO_PAYMENT_ROWS = 100
 
 const ID_CHARS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
-/** cuid-shaped like real payment ids, with a `demo_` prefix so it can never pass for one. */
+/** Generated payment ids use a distinct prefix. */
 const demoPaymentId = (rng: Rng) =>
-    `demo_c${Array.from({ length: 24 }, () => ID_CHARS[Math.floor(rng() * ID_CHARS.length)]).join('')}`
+    `gen_c${Array.from({ length: 24 }, () => ID_CHARS[Math.floor(rng() * ID_CHARS.length)]).join('')}`
 
 export function generateDemoPayments(
     rows: number,
