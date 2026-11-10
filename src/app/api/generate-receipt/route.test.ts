@@ -1,4 +1,4 @@
-import { PDFDocument, PDFPage } from 'pdf-lib'
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFPage, PDFString } from 'pdf-lib'
 import { NextRequest } from 'next/server'
 import { describe, expect, it, vi } from 'vitest'
 import { POST } from './route'
@@ -26,11 +26,16 @@ describe('POST /api/generate-receipt', () => {
             const response = await POST(request(payload))
             expect(response.status).toBe(200)
             expect(response.headers.get('content-type')).toBe('application/pdf')
-            expect((await PDFDocument.load(await response.arrayBuffer())).getPageCount()).toBe(1)
+            const pdf = await PDFDocument.load(await response.arrayBuffer())
+            expect(pdf.getPageCount()).toBe(1)
             const text = drawText.mock.calls.map(([value]) => value).join(' ')
-            for (const value of [payload.receiptId, payload.email, payload.date, payload.description, '200000', 'EUR 2000.00']) {
+            for (const value of [payload.receiptId, payload.email, payload.date, payload.description, '200000', 'EUR 2000.00', 'DIGIWEB SOLUTIONS LTD', '16726411', 'EC1A 4AE', 'info@usesketch.net', 'Refund & Return Policy']) {
                 expect(text).toContain(value)
             }
+            const annotations = pdf.getPage(0).node.lookup(PDFName.of('Annots'), PDFArray)
+            const link = annotations.lookup(0, PDFDict)
+            const action = link.lookup(PDFName.of('A'), PDFDict)
+            expect(action.lookup(PDFName.of('URI'), PDFString).decodeText()).toBe('https://www.usesketch.net/return-policy')
         } finally {
             drawText.mockRestore()
         }

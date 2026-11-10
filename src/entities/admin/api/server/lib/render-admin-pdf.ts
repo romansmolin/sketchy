@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFFont } from 'pdf-lib'
 import { getGenerationStyle } from '@/shared/config/generation-styles'
 import type { GenerationBatch } from '../../../model/group-generations'
 import type { AdminPurchase, AdminUserActivity } from '../interfaces/admin-repository.interface'
@@ -96,7 +96,20 @@ export async function renderReceiptPdf(receipt: ReceiptPdfInput): Promise<string
     const totalWidth = bold.widthOfTextAtSize(total, totalSize)
     text(total, A4[0] - MARGIN - totalWidth, 357, totalSize, bold, purple)
     page.drawLine({ start: { x: MARGIN, y: 335 }, end: { x: A4[0] - MARGIN, y: 335 }, thickness: 1, color: border })
-    text('usesketch.net', MARGIN, 48, 9, regular, muted)
+    page.drawLine({ start: { x: MARGIN, y: 140 }, end: { x: A4[0] - MARGIN, y: 140 }, thickness: 1, color: border })
+    text('DIGIWEB SOLUTIONS LTD | Company number: 16726411', MARGIN, 122, 9, bold, dark)
+    text('Suite 6038, 128 Aldersgate Street, Barbican, London, England, EC1A 4AE', MARGIN, 106, 9, regular, muted)
+    text('info@usesketch.net', MARGIN, 90, 9, regular, muted)
+    const policy = 'Refund & Return Policy'
+    text(policy, MARGIN, 66, 9, regular, purple)
+    const annotation = pdf.context.register(pdf.context.obj({
+        Type: 'Annot',
+        Subtype: 'Link',
+        Rect: [MARGIN, 63, MARGIN + regular.widthOfTextAtSize(policy, 9), 77],
+        Border: [0, 0, 0],
+        A: { Type: 'Action', S: 'URI', URI: PDFString.of('https://www.usesketch.net/return-policy') },
+    }))
+    page.node.set(PDFName.of('Annots'), pdf.context.obj([annotation]))
 
     return pdf.saveAsBase64()
 }
