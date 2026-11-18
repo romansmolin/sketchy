@@ -7,7 +7,7 @@
  * instruction.
  */
 
-export const DEFAULT_STYLE_COST = 5
+export const DEFAULT_STYLE_COST = 10
 
 /**
  * Deterministic post-processing applied to the model output. Some looks (blocky

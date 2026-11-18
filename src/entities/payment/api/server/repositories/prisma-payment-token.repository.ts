@@ -32,6 +32,7 @@ export class PrismaPaymentTokenRepository implements IPaymentTokenRepository {
                 rawPayload: toJsonValue(input.rawPayload),
                 amountCents: input.amountCents,
                 currency: input.currency,
+                pricingDetails: input.pricingDetails,
                 createdAt: new Date(),
                 updatedAt: new Date(),
             },

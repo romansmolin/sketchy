@@ -20,8 +20,8 @@ const sections: LegalSection[] = [
                     is nothing to send back.
                 </p>
                 <p>
-                    One credit costs EUR 0.02. A style transform costs 5 credits and an edit in the
-                    chat editor costs 10 credits. Credits do not expire.
+                    The base price is GBP 0.01 per credit. A style transform costs 10 credits and an edit in the
+                    chat editor costs 20 credits. Credits do not expire.
                 </p>
                 <p>
                     This matters for refunds in one specific way: the moment you buy, you have

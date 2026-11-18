@@ -143,7 +143,7 @@ test.describe('Canvas AI redesign', () => {
 
         await page.locator('[data-testid="canvas-redesign"]').click()
         await expect(panel(page)).toBeVisible()
-        await expect(page.locator('[data-testid="canvas-redesign-cost"]')).toContainText('15 credits')
+        await expect(page.locator('[data-testid="canvas-redesign-cost"]')).toContainText('30 credits')
 
         await page.locator('[data-testid="canvas-redesign-instruction"]').fill('Make it more premium')
         redesign.hold()
@@ -195,7 +195,7 @@ test.describe('Canvas AI redesign', () => {
         await expect(page.locator('[data-testid="canvas-redesign-variant-0"]')).toBeVisible()
 
         const regenerate = page.locator('[data-testid="canvas-redesign-regenerate"]')
-        await expect(regenerate).toContainText('15 credits')
+        await expect(regenerate).toContainText('30 credits')
         await regenerate.click()
 
         await expect.poll(() => redesign.requests.length).toBe(2)

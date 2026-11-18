@@ -78,23 +78,18 @@ const sections: LegalSection[] = [
                     no subscription and no recurring charge.
                 </p>
                 <p>
-                    <strong>One credit costs EUR 0.02.</strong> That rate is the same however many
-                    you buy. There is no bulk discount, and the preset packs are simply common
-                    amounts:
+                    <strong>The base price is GBP 0.01 per credit.</strong> Prices in EUR are
+                    converted using the displayed exchange rate. Some packs have fixed EUR prices,
+                    which are displayed before checkout.
                 </p>
-                <ul>
-                    <li>EUR 10.00 buys 500 credits</li>
-                    <li>EUR 30.00 buys 1,500 credits</li>
-                    <li>EUR 50.00 buys 2,500 credits</li>
-                </ul>
                 <p>
-                    You can also enter a custom amount between EUR 10.00 and EUR 500.00. Custom
-                    amounts are converted to whole credits and rounded down.
+                    You can also enter a custom whole number of credits. The total is rounded to
+                    the nearest penny or euro cent.
                 </p>
                 <p>What things cost:</p>
                 <ul>
-                    <li>a style transform costs 5 credits (EUR 0.10)</li>
-                    <li>an edit in the chat editor costs 10 credits (EUR 0.20)</li>
+                    <li>a style transform costs 10 credits</li>
+                    <li>an edit in the chat editor costs 20 credits</li>
                 </ul>
                 <p>
                     <strong>Credits do not expire.</strong> There is no expiry date on a credit and

@@ -31,6 +31,7 @@ export interface CreatePaymentTokenInput {
     gatewayUid?: string | null
     gatewayToken?: string | null
     rawPayload?: unknown | null
+    pricingDetails?: { gbpToEur: number | null; rateDate: string | null; fixedPrice: boolean }
 }
 
 export interface UpdatePaymentTokenInput {

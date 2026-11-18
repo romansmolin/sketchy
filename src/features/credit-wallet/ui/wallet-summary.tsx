@@ -1,5 +1,4 @@
 import type { WalletSummary as WalletSummaryType } from '../api/client/services/wallet.service'
-import { creditsToEuro } from '@/shared/config/credit-pricing.config'
 import { EDIT_COST_CREDITS } from '@/shared/config/edit-pricing.config'
 
 type WalletSummaryProps = {
@@ -47,7 +46,7 @@ export const WalletSummary = ({ summary, onBuyCredits }: WalletSummaryProps) => 
                         data-testid="wallet-balance-eur"
                         className="mt-1 block text-sm tabular-nums text-slate-500"
                     >
-                        {formatCurrency(creditsToEuro(summary.balance), summary.currency)}
+                        {formatCurrency(summary.balance / 100, 'GBP')} at base price
                     </span>
 
                     {isZeroBalance ? (

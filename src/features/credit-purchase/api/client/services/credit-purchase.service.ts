@@ -5,9 +5,11 @@ export type PurchaseCreditsResponse = {
     redirectUrl?: string | null
 }
 
-export async function purchaseCredits(credits: number): Promise<PurchaseCreditsResponse> {
+export async function purchaseCredits(credits: number, currency: 'GBP' | 'EUR', expectedAmountCents: number): Promise<PurchaseCreditsResponse> {
     const response = await apiClient.post<PurchaseCreditsResponse>('/api/credits/purchase', {
         credits,
+        currency,
+        expectedAmountCents,
     })
     return response.data
 }

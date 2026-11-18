@@ -17,13 +17,13 @@ export class PurchaseCreditsController {
 
         try {
             body = await req.json()
-        } catch (error) {
+        } catch {
             throw AppError.validationError('Invalid JSON payload')
         }
 
         try {
             const dto = purchaseCreditsSchema.parse(body)
-            const result = await this.useCase.execute(userId, dto.credits)
+            const result = await this.useCase.execute(userId, dto.credits, dto.currency, dto.expectedAmountCents)
 
             return NextResponse.json({
                 checkoutToken: result.checkoutToken,

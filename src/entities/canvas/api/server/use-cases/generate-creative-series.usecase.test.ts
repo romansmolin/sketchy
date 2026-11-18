@@ -102,7 +102,7 @@ describe('GenerateCreativeSeriesUseCase', () => {
         expect(canvases.canvases).toHaveLength(4)
         expect(spendCredits).toHaveBeenCalledTimes(1)
         expect(spendCredits).toHaveBeenCalledWith(
-            expect.objectContaining({ userId: USER_ID, amount: 4 * CANVAS_SERIES_COST_PER_FORMAT_CREDITS })
+            expect.objectContaining({ userId: USER_ID, amount: 24 })
         )
         expect(runs.runs[0]).toMatchObject({ status: 'completed', canvasIds: result.canvases.map((c) => c.id) })
     })

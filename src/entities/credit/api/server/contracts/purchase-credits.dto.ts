@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { MAX_CREDITS, MIN_CREDITS } from '@/shared/config/credit-pricing.config'
 
 export const purchaseCreditsSchema = z.object({
-    credits: z.number().int().min(MIN_CREDITS).max(MAX_CREDITS),
+    credits: z.number().int().min(1).max(2147483647),
+    currency: z.enum(['GBP', 'EUR']),
+    expectedAmountCents: z.number().int().min(1).max(2147483647),
 })
 
 export type PurchaseCreditsDto = z.infer<typeof purchaseCreditsSchema>

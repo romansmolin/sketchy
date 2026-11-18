@@ -81,7 +81,7 @@ export function useCreditPurchase(options: UseCreditPurchaseOptions = {}) {
 
         setIsSubmitting(true)
         try {
-            const response = await purchaseCredits(selectedCredits)
+            const response = await purchaseCredits(selectedCredits, 'EUR', selectedCredits * 2)
             if (!response.redirectUrl) {
                 toast.error('Checkout URL is missing. Please try again.')
                 return

@@ -4,34 +4,16 @@ import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { GenericCard } from '@/shared/components'
-import { CreditPurchaseForm, useCreditPurchase } from '@/features/credit-purchase'
 import { WalletSummary, WalletTransactions, useWallet } from '@/features/credit-wallet'
+import { DemoPurchase } from '@/features/credit-purchase/ui/demo-purchase'
+
+const demoPurchaseEnabled = process.env.NEXT_PUBLIC_DEMO_PURCHASE_ENABLED === 'true'
 
 export const WalletPage = () => {
     const searchParams = useSearchParams()
     const notifiedRef = useRef(false)
 
     const { wallet, isLoading, refreshWallet } = useWallet()
-
-    const {
-        presets,
-        minEuro,
-        maxEuro,
-        selectedPreset,
-        customAmount,
-        customCredits,
-        customChargeEuro,
-        customError,
-        selectedCredits,
-        checkoutUrl,
-        isSubmitting,
-        selectPreset,
-        updateCustomAmount,
-        startPurchase,
-        closeCheckout,
-    } = useCreditPurchase({
-        onCheckoutReady: refreshWallet,
-    })
 
     useEffect(() => {
         if (notifiedRef.current) return
@@ -56,11 +38,6 @@ export const WalletPage = () => {
         void refreshWallet()
     }, [searchParams, refreshWallet])
 
-    const handleCloseCheckout = () => {
-        closeCheckout()
-        void refreshWallet()
-    }
-
     const scrollToPurchaseCard = () => {
         document
             .getElementById('buy-credits-card')
@@ -82,29 +59,11 @@ export const WalletPage = () => {
 
                 <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
                     <div id="buy-credits-card">
-                        <GenericCard
-                            cardTitle="Buy credits"
-                            cardDescripiton="Pick a pack or enter a custom amount."
-                            cardContent={
-                                <CreditPurchaseForm
-                                    presets={presets}
-                                    minEuro={minEuro}
-                                    maxEuro={maxEuro}
-                                    selectedPreset={selectedPreset}
-                                    customAmount={customAmount}
-                                    customCredits={customCredits}
-                                    customChargeEuro={customChargeEuro}
-                                    customError={customError}
-                                    selectedCredits={selectedCredits}
-                                    checkoutUrl={checkoutUrl}
-                                    isSubmitting={isSubmitting}
-                                    onSelectPreset={selectPreset}
-                                    onCustomAmountChange={updateCustomAmount}
-                                    onPurchase={startPurchase}
-                                    onCloseCheckout={handleCloseCheckout}
-                                />
-                            }
-                        />
+                        {demoPurchaseEnabled ? (
+                            <DemoPurchase />
+                        ) : (
+                            <DemoPurchase live onCheckoutReady={refreshWallet} />
+                        )}
                     </div>
 
                     <GenericCard

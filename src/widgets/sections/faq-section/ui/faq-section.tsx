@@ -1,12 +1,6 @@
 'use client'
 
-import {
-    Accordion,
-    AccordionContent,
-    AccordionItem,
-    AccordionTrigger,
-} from '@/shared/ui/accordion' // Assuming this component exists or standard shadcn structure
-
+import { DEFAULT_STYLE_COST } from '@/shared/config/generation-styles'
 // Fallback if shared/ui/accordion doesn't exist yet, I'll write a simple one or assume standard shadcn is present.
 // Checking file structure earlier showed 'src/shared/ui/...' but didn't explicitly show accordion.tsx in the list (might be hidden '...').
 // To be safe, I'll implement a simple one inside or check if it exists first.
@@ -16,7 +10,7 @@ import {
 const faqs = [
     {
         question: "How do credits work?",
-        answer: "Each sketch generation costs 5 credits. Your balance updates after every successful sketch."
+        answer: `Each sketch generation costs ${DEFAULT_STYLE_COST} credits. Your balance updates after every successful sketch.`
     },
     {
         question: "What kind of photos work best?",

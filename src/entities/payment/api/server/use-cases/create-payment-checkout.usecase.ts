@@ -12,6 +12,7 @@ export type CreatePaymentCheckoutInput = {
     description: string
     customerEmail?: string
     metadata: Record<string, string>
+    pricingDetails?: { gbpToEur: number | null; rateDate: string | null; fixedPrice: boolean }
 }
 
 export type CreatePaymentCheckoutResult = {
@@ -41,6 +42,7 @@ export class CreatePaymentCheckoutUseCase {
             amountCents: input.amountCents,
             currency: input.currency,
             trackingId,
+            pricingDetails: input.pricingDetails,
         })
 
         const metadata = {
