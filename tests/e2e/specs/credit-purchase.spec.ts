@@ -2,50 +2,20 @@ import { expect, test } from '@playwright/test'
 import { signIn } from '../support/auth'
 
 test.describe('Credit purchase amounts', () => {
-    test.beforeEach(async ({ page }) => {
+    test('accepts a fractional purchase above 50,000 credits', async ({ page }) => {
+        await page.route('**/api/credits/purchase', async (route) => {
+            const body = route.request().postDataJSON()
+            expect(body).toMatchObject({ credits: 50000.1, currency: 'GBP', expectedAmountCents: 50000 })
+            await route.fulfill({ json: { redirectUrl: 'https://example.test/checkout' } })
+        })
         await signIn(page)
-    })
-
-    test('offers €10 / €30 / €50 packs and reflects the selected pack in the summary', async ({
-        page,
-    }) => {
         await page.goto('/wallet')
-
-        await expect(page.locator('[data-testid="preset-500"]')).toContainText('€10.00')
-        await expect(page.locator('[data-testid="preset-500"]')).toContainText('500 credits')
-        await expect(page.locator('[data-testid="preset-1500"]')).toContainText('€30.00')
-        await expect(page.locator('[data-testid="preset-2500"]')).toContainText('€50.00')
-
-        await page.locator('[data-testid="preset-1500"]').click()
-
-        await expect(page.locator('[data-testid="summary-credits"]')).toHaveText('1500')
-        await expect(page.locator('[data-testid="summary-amount"]')).toHaveText('€30.00')
-        await expect(page.locator('[data-testid="buy-credits-button"]')).toBeEnabled()
-    })
-
-    test('shows floored credits for a custom amount with cents', async ({ page }) => {
-        await page.goto('/wallet')
-
-        await page.locator('input[type="number"]').fill('12.34')
-
-        await expect(page.locator('[data-testid="custom-credits-preview"]')).toHaveText(
-            "You'll get 617 credits (€12.34)",
-        )
-        await expect(page.locator('[data-testid="summary-credits"]')).toHaveText('617')
-        await expect(page.locator('[data-testid="buy-credits-button"]')).toBeEnabled()
-    })
-
-    test('rejects a custom amount below €10', async ({ page }) => {
-        await page.goto('/wallet')
-
-        await page.locator('input[type="number"]').fill('5')
-
-        await expect(page.locator('[data-testid="custom-amount-error"]')).toHaveText(
-            'Minimum amount is €10',
-        )
-        await expect(page.locator('[data-testid="custom-credits-preview"]')).toHaveText(
-            'Enter an amount to see credits',
-        )
-        await expect(page.locator('[data-testid="buy-credits-button"]')).toBeDisabled()
+        await page.getByLabel('Custom credits').fill('50000.1')
+        await expect(page.getByText('50,000.1', { exact: true })).toBeVisible()
+        await page.getByRole('button', { name: 'Buy credits', exact: true }).click()
+        const dialog = page.getByRole('dialog', { name: 'Confirm consent' })
+        await dialog.getByRole('checkbox').check()
+        await dialog.getByRole('button', { name: 'Continue to checkout' }).click()
+        await expect(page.getByTitle('Secure Processor checkout')).toBeVisible()
     })
 })

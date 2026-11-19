@@ -102,7 +102,7 @@ export const DemoGenerator = () => {
                 status: draft.status.trim(),
             }
         })
-        if (rows.some((row) => !Number.isSafeInteger(row.amountCents) || row.amountCents <= 0 || !Number.isSafeInteger(row.tokens) || row.tokens <= 0 || !/^[A-Z]{3}$/.test(row.currency) || !row.status)) {
+        if (rows.some((row) => !Number.isSafeInteger(row.amountCents) || row.amountCents <= 0 || !Number.isFinite(row.tokens) || row.tokens <= 0 || !/^[A-Z]{3}$/.test(row.currency) || !row.status)) {
             toast.error('Enter a positive amount and token count, a three-letter currency, and a status for each payment')
             return
         }
@@ -287,7 +287,7 @@ export const DemoGenerator = () => {
                                             <td className="py-2 pr-4"><Input aria-label={`Date ${index + 1}`} type="date" required value={draft.date} onChange={(e) => updatePaymentDraft(index, 'date', e.target.value)} /></td>
                                             <td className="py-2 pr-4"><Input aria-label={`Amount ${index + 1}`} type="number" min="0.01" step="0.01" required value={draft.amount} onChange={(e) => updatePaymentDraft(index, 'amount', e.target.value)} /></td>
                                             <td className="py-2 pr-4"><Input aria-label={`Currency ${index + 1}`} minLength={3} maxLength={3} required value={draft.currency} onChange={(e) => updatePaymentDraft(index, 'currency', e.target.value)} /></td>
-                                            <td className="py-2 pr-4"><Input aria-label={`Tokens ${index + 1}`} type="number" min="1" step="1" required value={draft.tokens} onChange={(e) => updatePaymentDraft(index, 'tokens', e.target.value)} /></td>
+                                            <td className="py-2 pr-4"><Input aria-label={`Tokens ${index + 1}`} type="number" min="0" step="any" required value={draft.tokens} onChange={(e) => updatePaymentDraft(index, 'tokens', e.target.value)} /></td>
                                             <td className="py-2 pr-4"><Input aria-label={`Status ${index + 1}`} maxLength={80} required value={draft.status} onChange={(e) => updatePaymentDraft(index, 'status', e.target.value)} /></td>
                                         </tr>
                                     ))}</tbody>

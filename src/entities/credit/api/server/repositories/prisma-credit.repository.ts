@@ -124,7 +124,7 @@ export class PrismaCreditRepository implements ICreditRepository {
         return {
             id: data.id,
             userId: data.userId,
-            balance: data.balance,
+            balance: Number(data.balance),
             createdAt: data.createdAt,
             updatedAt: data.updatedAt,
         }
@@ -135,7 +135,7 @@ export class PrismaCreditRepository implements ICreditRepository {
             id: data.id,
             userId: data.userId,
             type: data.type,
-            amount: data.amount,
+            amount: Number(data.amount),
             status: data.status,
             reason: data.reason,
             generationId: data.generationId,

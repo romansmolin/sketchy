@@ -1,4 +1,5 @@
 import { inject, injectable } from 'inversify'
+import { Prisma } from '@prisma/client'
 import type { ICreditRepository } from '../interfaces/credit-repository.interface'
 import type { CreditTransaction } from '../../../model/types'
 
@@ -29,15 +30,15 @@ export class GetWalletUseCase {
         const summary = transactions.reduce<WalletSummary>(
             (acc, tx) => {
                 if (tx.type === 'grant' && tx.status === 'SUCCESSFUL') {
-                    acc.totalPurchased += tx.amount
+                    acc.totalPurchased = new Prisma.Decimal(acc.totalPurchased).plus(tx.amount).toNumber()
                 }
 
                 if (tx.type === 'grant' && tx.status === 'PENDING') {
-                    acc.pendingCredits += tx.amount
+                    acc.pendingCredits = new Prisma.Decimal(acc.pendingCredits).plus(tx.amount).toNumber()
                 }
 
                 if (tx.type === 'spend' && tx.status === 'SUCCESSFUL') {
-                    acc.totalSpent += Math.abs(tx.amount)
+                    acc.totalSpent = new Prisma.Decimal(acc.totalSpent).plus(Math.abs(tx.amount)).toNumber()
                 }
 
                 return acc

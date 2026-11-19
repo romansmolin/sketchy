@@ -18,7 +18,7 @@ export const generateReceiptPdfSchema = z.object({
         const date = new Date(Date.UTC(year, month - 1, day))
         return year >= 100 && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
     }),
-    tokens: z.number().int().positive().safe(),
+    tokens: z.number().finite().positive(),
     description: z.string().trim().min(1).max(100),
     amount: z.number().int().nonnegative().safe(),
     currency: z.string().regex(/^[A-Z]{3}$/),
@@ -31,7 +31,7 @@ const demoActivityRowSchema = z.object({
     date: short,
     time: short,
     type: short,
-    tokens: z.number().int().positive(),
+    tokens: z.number().finite().positive(),
     amountCents: z.number().int().positive(),
     currency: z.string().length(3),
     status: z.literal('Successful'),
@@ -41,7 +41,7 @@ const demoActivityRowSchema = z.object({
 const demoPaymentRowSchema = z.object({
     id: short,
     date: short,
-    tokens: z.number().int().positive(),
+    tokens: z.number().finite().positive(),
     amountCents: z.number().int().positive(),
     currency: z.string().length(3),
     status: z.string().trim().min(1).max(80),

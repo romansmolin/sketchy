@@ -13,7 +13,7 @@ export class PurchaseCreditsUseCase {
     ) {}
 
     async execute(userId: string, credits: number, currency: PurchaseCurrency, expectedAmountCents: number) {
-        if (!Number.isSafeInteger(credits) || credits < 1 || credits > 2147483647) {
+        if (!Number.isFinite(credits) || credits <= 0) {
             throw AppError.validationError('Invalid credit amount')
         }
 
@@ -33,7 +33,7 @@ export class PurchaseCreditsUseCase {
             }
         }
         const amountCents = purchasePriceCents(credits, currency, rate)
-        if (amountCents === null || amountCents > 2147483647) throw AppError.validationError('Invalid purchase amount')
+        if (amountCents === null) throw AppError.validationError('Invalid purchase amount')
         if (amountCents !== expectedAmountCents) throw AppError.conflictError('The price has changed. Please refresh and review the price before checkout.')
 
         await this.creditRepo.getOrCreateBalance(userId)

@@ -219,7 +219,7 @@ enum GenerationStatus {
 model user_credits {
   id        String   @id @default(cuid())
   userId    String   @unique
-  balance   Int      @default(0)
+  balance   Decimal  @default(0) @db.Decimal(65, 30)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -233,7 +233,7 @@ model credit_transaction {
   id            String   @id @default(cuid())
   userId        String
   type          TransactionType
-  amount        Int
+  amount        Decimal  @db.Decimal(65, 30)
   status        CreditTransactionStatus @default(SUCCESSFUL)
   reason        String?
   generationId  String?  @unique
@@ -272,7 +272,7 @@ model payment_token {
   trackingId   String?            @unique
   errorMessage String?
   rawPayload  Json?
-  amountCents Int
+  amountCents Float
   currency    String
   pricingDetails Json?
   createdAt   DateTime             @default(now())

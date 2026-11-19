@@ -7,8 +7,6 @@ import { EURO_PER_CREDIT } from '@/shared/config/credit-pricing.config'
 
 type CreditPurchaseFormProps = {
     presets: readonly number[]
-    minEuro: number
-    maxEuro: number
     selectedPreset: number | null
     customAmount: string
     customCredits: number | null
@@ -33,8 +31,6 @@ const formatCurrency = (value: number) => {
 
 export const CreditPurchaseForm = ({
     presets,
-    minEuro,
-    maxEuro,
     selectedPreset,
     customAmount,
     customCredits,
@@ -104,17 +100,13 @@ export const CreditPurchaseForm = ({
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <p className="text-sm font-semibold text-slate-800">Custom amount</p>
-                    <span className="text-xs text-slate-500">
-                        Min {formatCurrency(minEuro)} · Max {formatCurrency(maxEuro)}
-                    </span>
                 </div>
                 <Input
                     type="number"
                     inputMode="decimal"
                     step="0.01"
-                    min={minEuro}
-                    max={maxEuro}
-                    placeholder={`Enter amount in EUR (from ${formatCurrency(minEuro)})`}
+                    min="0"
+                    placeholder="Enter amount in EUR"
                     value={customAmount}
                     onChange={(event) => onCustomAmountChange(event.target.value)}
                 />

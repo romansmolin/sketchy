@@ -47,12 +47,12 @@ export class PrismaAdminRepository implements IAdminRepository {
                 email: user.email,
                 name: user.name,
                 createdAt: user.createdAt,
-                balance: user.credits?.balance ?? 0,
+                balance: Number(user.credits?.balance ?? 0),
             },
             generations: user.generations,
             purchases: user.paymentTokens.map(({ creditTransaction, ...payment }) => ({
                 ...payment,
-                credits: creditTransaction?.amount ?? null,
+                credits: creditTransaction ? Number(creditTransaction.amount) : null,
             })),
         }
     }
@@ -80,7 +80,7 @@ export class PrismaAdminRepository implements IAdminRepository {
             transactionStatus: payment.creditTransaction?.status ?? null,
             amountCents: payment.amountCents,
             currency: payment.currency,
-            credits: payment.creditTransaction?.amount ?? null,
+            credits: payment.creditTransaction ? Number(payment.creditTransaction.amount) : null,
             createdAt: payment.createdAt,
         }
     }

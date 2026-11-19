@@ -14,7 +14,10 @@ describe('demoPriceCents', () => {
     })
 
     it('rejects invalid amounts and missing or invalid rates', () => {
-        expect(demoPriceCents(1.5, 'GBP', null)).toBeNull()
+        expect(demoPriceCents(1.5, 'GBP', null)).toBe(2)
+        expect(demoPriceCents(50000.5, 'GBP', null)).toBe(50001)
+        expect(demoPriceCents(5000.5, 'EUR', 1.2)).toBe(6001)
+        expect(demoPriceCents(0, 'GBP', null)).toBeNull()
         expect(demoPriceCents(1400, 'EUR', null)).toBeNull()
         expect(demoPriceCents(1400, 'EUR', -1)).toBeNull()
         expect(demoPriceCents(Number.MAX_SAFE_INTEGER, 'EUR', 2)).toBeNull()

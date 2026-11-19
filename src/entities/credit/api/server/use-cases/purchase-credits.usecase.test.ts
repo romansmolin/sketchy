@@ -22,6 +22,13 @@ describe('PurchaseCreditsUseCase', () => {
         expect(creditRepo.createTransaction).toHaveBeenCalledWith(expect.objectContaining({ amount: 1100, status: 'PENDING' }))
     })
 
+    it('creates a large fractional credit purchase', async () => {
+        const { useCase, checkout, creditRepo } = setup()
+        await useCase.execute('user-1', 50000.5, 'GBP', 50001)
+        expect(checkout.execute).toHaveBeenCalledWith(expect.objectContaining({ amountCents: 50001 }))
+        expect(creditRepo.createTransaction).toHaveBeenCalledWith(expect.objectContaining({ amount: 50000.5 }))
+    })
+
     it('rejects a price mismatch before creating a payment', async () => {
         const { useCase, checkout } = setup()
         await expect(useCase.execute('user-1', 1100, 'EUR', 1352)).rejects.toMatchObject({ statusCode: 409 })

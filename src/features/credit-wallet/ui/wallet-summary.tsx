@@ -6,7 +6,7 @@ type WalletSummaryProps = {
     onBuyCredits?: () => void
 }
 
-const numberFormatter = new Intl.NumberFormat('en-US')
+const numberFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 })
 
 const formatNumber = (value: number) => numberFormatter.format(value)
 

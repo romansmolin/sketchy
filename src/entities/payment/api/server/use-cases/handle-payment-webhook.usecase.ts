@@ -198,8 +198,8 @@ export class HandlePaymentWebhookUseCase {
                     paymentTokenId: record.id,
                     transactionId: transaction.id,
                     fulfilled: true,
-                    newBalance: balanceRow.balance,
-                    creditAmount: transaction.amount,
+                    newBalance: Number(balanceRow.balance),
+                    creditAmount: Number(transaction.amount),
                     userId: transaction.userId,
                 }
             }

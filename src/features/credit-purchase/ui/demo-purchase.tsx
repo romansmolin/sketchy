@@ -6,7 +6,7 @@ import { Input } from '@/shared/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Label } from '@/shared/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs'
-import { DEMO_PACK_PRICES_EUR, demoPriceCents, type DemoCurrency } from '../model/demo-pricing'
+import { DEMO_PACK_PRICES_EUR, PURCHASE_PACK_CREDITS, demoPriceCents, type DemoCurrency } from '../model/demo-pricing'
 import { purchaseCredits } from '../api/client/services/credit-purchase.service'
 import { toast } from 'sonner'
 import axios from 'axios'
@@ -22,7 +22,7 @@ type DemoTransaction = {
 
 export function DemoPurchase({ live = false, onCheckoutReady }: { live?: boolean; onCheckoutReady?: () => void }) {
     const [currency, setCurrency] = useState<DemoCurrency>('GBP')
-    const [input, setInput] = useState('1100')
+    const [input, setInput] = useState(String(PURCHASE_PACK_CREDITS[0]))
     const [rate, setRate] = useState<number | null>(null)
     const [rateDate, setRateDate] = useState<string | null>(null)
     const [rateError, setRateError] = useState(false)
@@ -106,8 +106,8 @@ export function DemoPurchase({ live = false, onCheckoutReady }: { live?: boolean
                 <div className="space-y-3">
                     <p className="text-sm font-semibold text-slate-800">Choose a credits pack</p>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {Object.keys(DEMO_PACK_PRICES_EUR).map((pack) => {
-                            const packCredits = Number(pack)
+                        {PURCHASE_PACK_CREDITS.map((packCredits) => {
+                            const pack = String(packCredits)
                             const packPrice = demoPriceCents(packCredits, currency, rate)
                             const isActive = input === pack
                             return (
@@ -136,10 +136,10 @@ export function DemoPurchase({ live = false, onCheckoutReady }: { live?: boolean
 
                 <div className="space-y-3">
                     <Label htmlFor="demo-credits" className="font-semibold text-slate-800">Custom credits</Label>
-                    <Input id="demo-credits" type="number" min="1" step="1" placeholder="Enter a whole number of credits" value={input} onChange={(event) => setInput(event.target.value)} />
+                    <Input id="demo-credits" type="number" min="0" step="any" placeholder="Enter credits" value={input} onChange={(event) => setInput(event.target.value)} />
                     <p className="text-xs text-slate-500" aria-live="polite">
                         {amountCents === null
-                            ? 'Enter a valid whole number of credits and wait for the exchange rate.'
+                            ? 'Enter a valid credit amount and wait for the exchange rate.'
                             : fixedPrice ? 'Fixed package price' : 'Base price: £0.01 per credit'}
                     </p>
                     {currency === 'EUR' && !fixedPrice && (rate ? (
@@ -153,7 +153,7 @@ export function DemoPurchase({ live = false, onCheckoutReady }: { live?: boolean
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p className="text-sm text-slate-600">Credits</p>
-                                <p className="text-xl font-semibold text-slate-900">{Number.isSafeInteger(credits) && credits > 0 ? credits.toLocaleString() : '—'}</p>
+                                <p className="text-xl font-semibold text-slate-900">{Number.isFinite(credits) && credits > 0 ? credits.toLocaleString('en-US', { maximumFractionDigits: 20 }) : '—'}</p>
                             </div>
                             <div>
                                 <p className="text-sm text-slate-600">Amount</p>
@@ -178,7 +178,7 @@ export function DemoPurchase({ live = false, onCheckoutReady }: { live?: boolean
                                     </div>
                                     <div className="text-right text-sm font-semibold text-slate-900">
                                         <p>{format(transaction.amountCents, transaction.currency)}</p>
-                                        <p className="mt-1 text-xs font-normal text-slate-500">{transaction.credits.toLocaleString()} credits</p>
+                                        <p className="mt-1 text-xs font-normal text-slate-500">{transaction.credits.toLocaleString('en-US', { maximumFractionDigits: 20 })} credits</p>
                                     </div>
                                 </CardContent>
                             </Card>
