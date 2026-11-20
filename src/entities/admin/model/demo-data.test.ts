@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createDemoReportSchema } from '../api/server/contracts/admin.schemas'
 import { generateDemoActivity, generateDemoPayments, maxDemoLastDate } from './demo-data'
 
 describe('generateDemoActivity', () => {
@@ -13,6 +14,14 @@ describe('generateDemoActivity', () => {
         const timestamps = rows.map((row) => `${row.date} ${row.time}`)
         expect(timestamps).toEqual([...timestamps].sort().reverse())
         rows.forEach((row, i) => expect(row.index).toBe(rows.length - i))
+    })
+
+    it('generates an exact total above 50,000 credits', () => {
+        const rows = generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-02', tokens: 50001 }, () => 0.5)
+        expect(rows.reduce((sum, row) => sum + row.tokens, 0)).toBe(50001)
+        expect(rows[0]?.totalSpent).toBe(50001)
+        expect(createDemoReportSchema.safeParse({ email: 'test@example.com', period: 'March 2026', activity: rows, payments: null }).success).toBe(true)
+        expect(createDemoReportSchema.safeParse({ email: 'test@example.com', period: 'March 2026', activity: Array(50001).fill(rows[0]), payments: null }).success).toBe(true)
     })
 
     it('orders generations from the same day by time, newest first', () => {
@@ -31,9 +40,6 @@ describe('generateDemoActivity', () => {
         expect(() =>
             generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-02', tokens: 1 }),
         ).toThrow('Tokens spend')
-        expect(() =>
-            generateDemoActivity({ firstDate: '2026-03-01', lastDate: '2026-03-02', tokens: 1_000_000 }),
-        ).toThrow('up to')
     })
 })
 

@@ -14,9 +14,6 @@ import { CENTS_PER_CREDIT, CREDIT_CURRENCY, PRESET_CREDITS } from '@/shared/conf
  */
 
 
-/** Bounds keep generation and PDF rendering cheap. */
-export const MAX_DEMO_TOKENS = 50000
-
 export type Rng = () => number
 
 export type DemoActivityInput = { firstDate: string; lastDate: string; tokens: number }
@@ -113,8 +110,8 @@ export function generateDemoActivity(
     rng: Rng = Math.random,
 ): DemoActivityRow[] {
     const range = parseRange(firstDate, lastDate)
-    if (!Number.isInteger(tokens) || tokens > MAX_DEMO_TOKENS) {
-        throw new Error(`Tokens spend must be a whole number up to ${MAX_DEMO_TOKENS}`)
+    if (!Number.isSafeInteger(tokens) || tokens <= 0) {
+        throw new Error('Tokens spend must be a positive whole number')
     }
     const reachable = reachableSums(tokens)
     if (tokens < MIN_COST || !reachable[tokens]) {
