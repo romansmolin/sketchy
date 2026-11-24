@@ -16,9 +16,10 @@ import { CENTS_PER_CREDIT, CREDIT_CURRENCY, PRESET_CREDITS } from '@/shared/conf
 
 export type Rng = () => number
 
-export type DemoActivityInput = { firstDate: string; lastDate: string; tokens: number }
+export type DemoActivityInput = { firstDate: string; lastDate: string; tokens: number; rows?: number }
 
 export type DemoActivityRow = {
+    id: string
     index: number
     date: string
     time: string
@@ -106,10 +107,38 @@ function spreadTimestamps(count: number, start: number, end: number, rng: Rng): 
 
 /** Throws an Error with a readable message on invalid input. */
 export function generateDemoActivity(
-    { firstDate, lastDate, tokens }: DemoActivityInput,
+    { firstDate, lastDate, tokens, rows }: DemoActivityInput,
     rng: Rng = Math.random,
 ): DemoActivityRow[] {
     const range = parseRange(firstDate, lastDate)
+    if (rows !== undefined) {
+        if (!Number.isSafeInteger(tokens) || tokens < 0 || !Number.isSafeInteger(rows) || rows < 0 || rows > 10000) {
+            throw new Error('Enter whole numbers for tokens and generation rows (up to 10000)')
+        }
+        if (rows * MIN_COST > tokens) {
+            throw new Error('Not enough tokens for the requested generation rows')
+        }
+        if (rows === 0) return []
+        // Reserve the cheapest available service for each remaining row.
+        let remaining = tokens
+        const kinds = Array.from({ length: rows }, (_, i) => {
+            const maxCost = remaining - (rows - i - 1) * MIN_COST
+            const options = KINDS.filter((kind) => kind.cost <= maxCost)
+            const kind = options[Math.floor(rng() * options.length)]
+            remaining -= kind.cost
+            return kind
+        })
+        let totalSpent = 0
+        return spreadTimestamps(rows, range.start, range.end, rng).map((at, i) => {
+            const kind = kinds[i]
+            totalSpent += kind.cost
+            return {
+                id: crypto.randomUUID(), index: i + 1, date: formatDate(at), time: formatTime(at), type: kind.label,
+                tokens: kind.cost, amountCents: kind.cost * CENTS_PER_CREDIT, currency: CREDIT_CURRENCY,
+                status: 'Successful' as const, totalSpent,
+            }
+        }).reverse()
+    }
     if (!Number.isSafeInteger(tokens) || tokens <= 0) {
         throw new Error('Tokens spend must be a positive whole number')
     }
@@ -130,6 +159,7 @@ export function generateDemoActivity(
     return spreadTimestamps(kinds.length, range.start, range.end, rng).map((at, i) => {
         totalSpent += kinds[i].cost
         return {
+            id: crypto.randomUUID(),
             index: i + 1,
             date: formatDate(at),
             time: formatTime(at),

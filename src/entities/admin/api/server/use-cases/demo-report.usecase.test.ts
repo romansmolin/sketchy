@@ -8,7 +8,7 @@ import { DemoReportUseCase } from './demo-report.usecase'
 const INPUT = {
     email: 'demo@example.com',
     period: '2026-03-01 - 2026-03-31',
-    activity: [{ index: 1, date: '2026-03-02', time: '10:00', type: 'Collage', tokens: 15, amountCents: 30, currency: 'EUR', status: 'Successful' as const, totalSpent: 15 }],
+    activity: [{ id: '550e8400-e29b-41d4-a716-446655440000', index: 1, date: '2026-03-02', time: '10:00', type: 'Collage', tokens: 15, amountCents: 30, currency: 'EUR', status: 'Successful' as const, totalSpent: 15 }],
     payments: null,
 }
 

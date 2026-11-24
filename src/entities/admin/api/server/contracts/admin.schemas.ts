@@ -27,6 +27,7 @@ export const generateReceiptPdfSchema = z.object({
 const short = z.string().max(80)
 
 const demoActivityRowSchema = z.object({
+    id: z.string().uuid(),
     index: z.number().int().positive(),
     date: short,
     time: short,
